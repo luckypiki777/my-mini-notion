@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3947/login)",
+      "Bash(curl -s http://localhost:3947/login)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3947/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3947/my)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3947/doc/p1)",
+      "Bash(curl -s -o /dev/null -w \"font HTTP %{http_code}  size %{size_download}\\\\n\" http://localhost:3947/fonts/PretendardVariable.woff2)",
+      "Read(//Applications/Google Chrome.app/Contents/MacOS/**)",
+      "Read(//Applications/Chromium.app/Contents/MacOS/**)",
+      "Read(//Users/pg/Library/Caches/**)",
+      "Bash(npm install *)",
+      "Bash(NODE_PATH=\"$\\(pwd\\)/node_modules\" node /private/tmp/claude-501/-Users-pg-Desktop-dx-claudecode-master-040-notion-005-notion-hi-fi-hand-off/f725ab78-a333-4dab-88b2-6a933b764089/scratchpad/e2e.mjs)",
+      "Bash(cp /private/tmp/claude-501/-Users-pg-Desktop-dx-claudecode-master-040-notion-005-notion-hi-fi-hand-off/f725ab78-a333-4dab-88b2-6a933b764089/scratchpad/e2e.mjs \"/Users/pg/Desktop/dx-claudecode-master/040-notion/005-notion hi-fi hand off/mini-notion/e2e-test.mjs\")",
+      "Bash(node e2e-test.mjs)",
+      "Bash(curl -s -o /dev/null -w \"/icon.svg HTTP %{http_code}\\\\n\" http://localhost:3947/icon.svg)",
+      "Bash(npm run *)",
+      "Bash(awk '{print $NF}')",
+      "Bash(grep -vE '^\\\\.$|^\\\\.\\\\.$')",
+      "Read(//Users/pg/.claude/**)",
+      "Bash(grep -nE '\\\\[[A-Z_]{3,}\\\\]' .specify/memory/constitution.md)",
+      "Bash(npm test *)",
+      "Skill(run)",
+      "Bash(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(bash .specify/scripts/bash/setup-plan.sh --json)",
+      "Bash(bash .specify/scripts/bash/setup-tasks.sh --json)",
+      "Bash(npx tsc *)",
+      "Bash(npx next *)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3001/login)",
+      "Bash(lsof -nP -iTCP:3001 -sTCP:LISTEN)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
