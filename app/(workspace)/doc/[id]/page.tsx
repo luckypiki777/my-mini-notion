@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ds/Button";
 import { CharCounter } from "@/components/CharCounter";
+import { CoverImage } from "@/components/CoverImage";
 import { countChars } from "@/lib/count";
 import { relTime } from "@/lib/time";
 
@@ -98,6 +99,10 @@ export default function DocPage() {
 
       {/* editor */}
       <div style={{ flex: 1, overflow: "auto" }}>
+        {/* cover banner — full-bleed, above the title (FR-001). Fetched once per
+            document (keyed by page id); refetches only when switching docs, so
+            the cover stays fixed while editing. */}
+        <CoverImage refreshKey={page.id} />
         <div
           style={{
             maxWidth: 720,

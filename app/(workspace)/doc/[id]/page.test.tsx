@@ -149,3 +149,36 @@ describe("DocPage character counter placement (US3)", () => {
     expect(hasScrollableAncestor(counter)).toBe(false);
   });
 });
+
+describe("DocPage cover image (US1)", () => {
+  beforeEach(() => {
+    params.id = "p1";
+    localStorage.clear();
+  });
+
+  it("renders the cover banner above the title input", async () => {
+    const { container } = renderDocPage();
+    await findContentArea();
+    const cover = container.querySelector(".mn-cover");
+    const title = container.querySelector(".mn-title-in");
+    expect(cover).toBeInTheDocument();
+    expect(title).toBeInTheDocument();
+    // The cover must appear before the title in document order (FR-001).
+    const rel = cover!.compareDocumentPosition(title!);
+    expect(rel & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps the same cover image while editing the title (fixed per document)", async () => {
+    const user = userEvent.setup();
+    const { container } = renderDocPage();
+    await findContentArea();
+    const srcBefore = container
+      .querySelector(".mn-cover img")
+      ?.getAttribute("src");
+    await user.type(screen.getByPlaceholderText("제목 없음"), "X");
+    const srcAfter = container
+      .querySelector(".mn-cover img")
+      ?.getAttribute("src");
+    expect(srcAfter).toBe(srcBefore);
+  });
+});
