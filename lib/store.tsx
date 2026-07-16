@@ -89,6 +89,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ---- hydrate from localStorage (client only) ----
+  /* eslint-disable react-hooks/set-state-in-effect -- SSR 불일치를 피하려면
+     localStorage 하이드레이션은 마운트 후 1회 setState가 불가피하다 (기존 패턴) */
   useEffect(() => {
     let saved: Partial<PersistedState> | null = null;
     try {
@@ -104,6 +106,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     setLocalHydrated(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // ---- Supabase profile (auth.users 1:1 profile) ----
   const loadedProfileFor = useRef<string | null>(null);

@@ -73,6 +73,7 @@ export function CoverImage({
       }}
     >
       {status !== "error" && (
+        // eslint-disable-next-line @next/next/no-img-element -- 외부 API(cataas) 이미지를 next/image 최적화 없이 그대로 쓰는 것이 002 스펙의 의도다
         <img
           alt=""
           src={`${endpoint}?n=${nonce}`}
