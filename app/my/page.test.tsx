@@ -224,3 +224,17 @@ describe("MyPage 자기소개 비우기 (US3)", () => {
     expect(area.value).toBe("");
   });
 });
+
+describe("MyPage 자기소개 여러 줄 (edge)", () => {
+  it("여러 줄 자기소개는 내부 줄바꿈이 저장 페이로드와 화면에 그대로 보존된다", async () => {
+    const user = userEvent.setup();
+    renderMyPage();
+    const area = await findIntroArea();
+    await user.click(area);
+    await user.paste("첫 줄\n둘째 줄\n\n넷째 줄");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("프로필이 저장되었어요")).toBeInTheDocument();
+    expect(h.upsertCalls[0].introduction).toBe("첫 줄\n둘째 줄\n\n넷째 줄");
+    expect(area.value).toBe("첫 줄\n둘째 줄\n\n넷째 줄");
+  });
+});

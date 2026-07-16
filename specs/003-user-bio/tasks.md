@@ -101,10 +101,10 @@
 
 **Purpose**: 엣지 보강·최종 게이트·실환경 검증
 
-- [ ] T013 [P] `app/my/page.test.tsx`에 엣지 보강 테스트 추가 — 여러 줄(줄바꿈 포함) 자기소개가 저장 페이로드와 재표시에서 줄바꿈 그대로 보존되는지(spec Edge Case) 확인; 누락 엣지 발견 시 동일 TDD 절차 적용
-- [ ] T014 최종 게이트(헌장 원칙 V): 레포 루트에서 `npm test` → `npm run lint` → `npm run build` 순서로 실행, 각각 green·무경고·성공을 **출력으로 관찰**한 후에만 완료 선언
-- [ ] T015 `specs/003-user-bio/quickstart.md` 수동 스모크 실행 — `npm run dev`로 실 Supabase 대상 시나리오 1~7 검증(RLS 실기입 research R6 리스크 확인 포함). ⚠️ `.env.local`은 훅 정책상 에이전트 접근 불가 — 환경 변수와 구글 로그인은 사용자 협조 필요
-- [ ] T016 커밋 위생 확인: `app/globals.css`+`DESIGN.md`가 같은 커밋인지(원칙 II), 태스크/논리 단위별 커밋이 이루어졌는지 `git log` 로 확인하고 정리
+- [X] T013 [P] `app/my/page.test.tsx`에 엣지 보강 테스트 추가 — 여러 줄(줄바꿈 포함) 자기소개가 저장 페이로드와 재표시에서 줄바꿈 그대로 보존되는지(spec Edge Case) 확인; 누락 엣지 발견 시 동일 TDD 절차 적용
+- [X] T014 최종 게이트(헌장 원칙 V): 레포 루트에서 `npm test` → `npm run lint` → `npm run build` 순서로 실행, 각각 green·무경고·성공을 **출력으로 관찰**한 후에만 완료 선언
+- [ ] T015 (사용자 협조 대기) `specs/003-user-bio/quickstart.md` 수동 스모크 실행 — `npm run dev`로 실 Supabase 대상 시나리오 1~7 검증(RLS 실기입 research R6 리스크 확인 포함). ⚠️ `.env.local`은 훅 정책상 에이전트 접근 불가 — 환경 변수와 구글 로그인은 사용자 협조 필요
+- [X] T016 커밋 위생 확인: `app/globals.css`+`DESIGN.md`가 같은 커밋인지(원칙 II), 태스크/논리 단위별 커밋이 이루어졌는지 `git log` 로 확인하고 정리
 
 ---
 
