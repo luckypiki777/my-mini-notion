@@ -101,7 +101,7 @@ export function makeFakePageDb(
           return {
             eq(column: "id", value: string) {
               calls.push({ op: "update.eq", args: [column, value] });
-              return Promise.resolve({ error });
+              return Promise.resolve({ data: null, error });
             },
           };
         },
@@ -110,7 +110,7 @@ export function makeFakePageDb(
           return {
             eq(column: "id", value: string) {
               calls.push({ op: "delete.eq", args: [column, value] });
-              return Promise.resolve({ error });
+              return Promise.resolve({ data: null, error });
             },
           };
         },

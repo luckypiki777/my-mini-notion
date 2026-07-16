@@ -54,7 +54,6 @@ function findContentArea() {
 describe("DocPage character counter (US1)", () => {
   beforeEach(() => {
     params.id = "p1";
-    localStorage.clear();
   });
 
   it("shows 0자 when the 내용 field is empty", async () => {
@@ -89,7 +88,6 @@ describe("DocPage character counter (US1)", () => {
 describe("DocPage character counter accuracy (US2)", () => {
   beforeEach(() => {
     params.id = "p1";
-    localStorage.clear();
   });
 
   it("shows 100자 after pasting a 100-character string", async () => {
@@ -140,7 +138,6 @@ describe("DocPage character counter accuracy (US2)", () => {
 describe("DocPage character counter placement (US3)", () => {
   beforeEach(() => {
     params.id = "p1";
-    localStorage.clear();
   });
 
   // Walk ancestors looking for an inline overflow:auto/scroll container.
@@ -230,7 +227,6 @@ describe("DocPage 자동 저장 표시 (003-supabase-page-storage US1)", () => {
 describe("DocPage cover image (US1)", () => {
   beforeEach(() => {
     params.id = "p1";
-    localStorage.clear();
   });
 
   it("renders the cover banner above the title input", async () => {
