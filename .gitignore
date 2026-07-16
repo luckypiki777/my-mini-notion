@@ -23,3 +23,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# env (only .env.example is committed)
+.env*
+!.env.example
+
+# claude code personal settings
+.claude/settings.local.json
+
+# vercel
+.vercel

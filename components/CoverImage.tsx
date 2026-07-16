@@ -12,7 +12,8 @@ interface CoverImageProps {
   timeoutMs?: number;
 }
 
-const DEFAULT_ENDPOINT = "https://cataas.com/cat/cute";
+const DEFAULT_ENDPOINT =
+  process.env.NEXT_PUBLIC_COVER_IMAGE_ENDPOINT ?? "https://cataas.com/cat/cute";
 
 /**
  * Decorative cover banner shown above the document title.
