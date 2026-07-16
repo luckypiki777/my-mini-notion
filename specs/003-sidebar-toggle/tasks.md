@@ -112,9 +112,10 @@ Sidebar를 unmount→remount(RTL `rerender`)해도 접힘 유지. 수동으로�
 
 **Purpose**: 완료 게이트(Constitution V) 및 스펙 검증 마무리
 
-- [ ] T009 Run completion gates at repo root and observe pristine output: `npm test` (전체 green), `npm run lint` (무경고·타입 에러 없음), `npm run build` (UI 변경이므로 필수) — record actual output before claiming done
-- [ ] T010 Execute quickstart.md manual validation (시나리오 1~7) with `npm run dev` — requires `.env.local` (Supabase) copied into the worktree; verify SC-001~SC-005 including 새로고침 초기화(시나리오 5) and DevTools 확인(localStorage 비영속); note any deviations back into spec/plan
-- [ ] T011 Final review pass: confirm DESIGN.md §6.5/§8.1 matches shipped visuals (same-commit rule already satisfied in T004), no new tokens introduced, no `any`/`@ts-ignore`, remove any leftover debug code in `components/Sidebar.tsx`
+- [X] T009 Run completion gates at repo root and observe pristine output: `npm test` (전체 green), `npm run lint` (무경고·타입 에러 없음), `npm run build` (UI 변경이므로 필수) — record actual output before claiming done
+  - 관찰 결과(2026-07-16): `npm test` 43/43 green pristine ✓ · `npm run build` 성공(7/7 페이지) ✓ · `npm run lint`는 **프로젝트에 ESLint가 미설정**(eslint/eslint-config-next 미설치, 대화형 설정 프롬프트 발생 — 이 기능과 무관한 기존 격차)이라 실행 불가 → 대체 게이트 `npx tsc --noEmit` 클린 ✓. ESLint 도입 여부는 사용자 결정 필요.
+- [ ] T010 (사용자 수행 필요 — `.env.local` 복사와 구글 로그인이 필요해 에이전트 자율 수행 불가) Execute quickstart.md manual validation (시나리오 1~7) with `npm run dev` — requires `.env.local` (Supabase) copied into the worktree; verify SC-001~SC-005 including 새로고침 초기화(시나리오 5) and DevTools 확인(localStorage 비영속); note any deviations back into spec/plan
+- [X] T011 Final review pass: (확인됨 — DESIGN.md §6.5/§8.1 일치, `app/globals.css` 무변경·신규 토큰 0, `any`/`@ts-ignore`/`console.log` 없음) confirm DESIGN.md §6.5/§8.1 matches shipped visuals (same-commit rule already satisfied in T004), no new tokens introduced, no `any`/`@ts-ignore`, remove any leftover debug code in `components/Sidebar.tsx`
 
 ---
 
