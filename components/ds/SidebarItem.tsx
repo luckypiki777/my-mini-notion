@@ -45,7 +45,7 @@ export function SidebarItem({
           : hover
             ? "var(--surface-hover)"
             : "transparent",
-        color: selected ? "var(--accent)" : "var(--text-body)",
+        color: selected ? "var(--text-selected)" : "var(--text-body)",
         cursor: "pointer",
         fontFamily: "var(--font-sans)",
         fontSize: "var(--fs-sm)",

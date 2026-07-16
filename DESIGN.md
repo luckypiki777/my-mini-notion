@@ -102,8 +102,35 @@ _출처: `app/globals.css`, `components/ds/Button.tsx`, `app/(workspace)/page.ts
 | `--accent` | `--nt-blue` | 액센트 |
 | `--accent-hover` | `--nt-blue-hover` | 액센트 hover |
 | `--focus-ring` | `--nt-blue-ring` | 포커스 링 |
+| `--text-selected` | `--nt-blue` | 선택 상태 텍스트 (사이드바 선택 항목 — 다크에서 밝은 파랑으로 분리) |
 
-### 3.3 아바타 팔레트 (별도)
+### 3.3 다크 테마 팔레트 (Dark theme)
+
+`html[data-theme="dark"]`에서 **시맨틱 별칭만** 아래 값으로 오버라이드합니다(원시 `--nt-*` 램프·상태색·
+그림자·모션·타이포는 라이트 정의 그대로). 테마 전환은 003-dark-mode 기능(사이드바 ThemeToggle)이
+`<html data-theme>` 속성으로 제어합니다. 모든 텍스트/배경 조합은 WCAG AA(≥4.5:1) 검증을 마쳤습니다.
+
+| 별칭 | 라이트 | 다크 | 다크 대비(주 배경) |
+| --- | --- | --- | --- |
+| `--text-title` | `#191919` | `#ffffff` | 17.6 (page) |
+| `--text-body` | `#37352f` | `#d4d4d0` | 11.8 (page) |
+| `--text-muted` | `#787774` | `#9f9e9b` | 6.6 (page) |
+| `--text-faint` | `#9b9a97` | `#92918d` | 5.6 (page) · 5.0 (card) |
+| `--text-link` | `#2383e2` | `#529cea` | 6.1 (page) |
+| `--text-selected` | `#2383e2` | `#6cb0f5` | 5.8 (selected) |
+| `--surface-page` | `#ffffff` | `#191919` | — |
+| `--surface-panel` | `#f7f7f5` | `#202020` | — |
+| `--surface-card` | `#ffffff` | `#232323` | — |
+| `--surface-hover` | `#efefef` | `#2c2c2b` | — |
+| `--surface-active` | `#e6e6e4` | `#373736` | — |
+| `--surface-selected` | `#e7f1fb` | `#1c3049` | — |
+| `--border-default` | `#ededec` | `#2f2f2e` | — |
+| `--border-strong` | `#e0e0de` | `#3f3f3d` | — |
+
+> `--accent`·`--accent-hover`·`--focus-ring`·`--text-on-accent`는 두 테마 공통입니다.
+> 진한 배경 위 고정 흰 글자(N 마크·토스트·danger 버튼·아바타)는 두 테마 모두 성립하므로 유지합니다.
+
+### 3.4 아바타 팔레트 (별도)
 
 아바타는 이름 문자열을 해시해 아래 **웜 팔레트 8색** 중 하나를 결정적으로 선택합니다(위 토큰과 별개, `Avatar.tsx` 하드코딩).
 
@@ -333,7 +360,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 
 - **이니셜:** 이름을 공백으로 나눠 앞 2단어의 첫 글자를 대문자로. 비어 있으면 `"?"`.
 - **모양:** `circle` → `border-radius: 50%`, `square` → `--radius-sm`.
-- **배경:** `src` 있으면 이미지, 없으면 `color` 또는 이름 해시 팔레트(§3.3).
+- **배경:** `src` 있으면 이미지, 없으면 `color` 또는 이름 해시 팔레트(§3.4).
 - **글자:** `color: #fff`, `font-size: round(size × 0.42)`, `font-weight: semibold`.
 
 **사용 예시**
@@ -371,7 +398,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 | 좌측 패딩 | `8 + depth × 16` (들여쓰기) / 우측 `6` |
 | 모서리 | `--radius-xs` |
 | 배경 | selected `--surface-selected` / hover `--surface-hover` / 기본 transparent |
-| 텍스트색 | selected `--accent` / 기본 `--text-body` |
+| 텍스트색 | selected `--text-selected` / 기본 `--text-body` |
 | 굵기 | selected medium / 기본 regular |
 | 글자 크기 | `--fs-sm` |
 | 아이콘 슬롯 | 폭 `18`, emoji `font-size: 15` |

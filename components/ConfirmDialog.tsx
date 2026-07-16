@@ -36,7 +36,7 @@ export function ConfirmDialog() {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 340,
-          background: "#fff",
+          background: "var(--surface-card)",
           borderRadius: "var(--radius-lg)",
           boxShadow: "var(--shadow-menu)",
           padding: 22,
