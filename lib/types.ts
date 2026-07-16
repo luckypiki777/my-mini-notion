@@ -9,5 +9,4 @@ export interface Page {
 export interface PersistedState {
   pages: Page[];
   nickname: string;
-  authed: boolean;
 }

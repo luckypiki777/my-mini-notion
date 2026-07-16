@@ -9,7 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { User } from "@supabase/supabase-js";
 import type { Page, PersistedState } from "./types";
+import { supabase } from "./supabase";
 
 const STORAGE_KEY = "mininotion.v2";
 const DEFAULT_NICKNAME = "아이비";
@@ -44,6 +46,7 @@ function seedPages(): Page[] {
 interface Store {
   hydrated: boolean;
   authed: boolean;
+  email: string | null;
   nickname: string;
   pages: Page[];
 
@@ -58,6 +61,7 @@ interface Store {
 
   // profile
   setNickname: (value: string) => void;
+  saveProfile: (name: string) => Promise<boolean>;
 
   // toast
   toast: string | null;
@@ -73,8 +77,11 @@ interface Store {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [hydrated, setHydrated] = useState(false);
+  const [localHydrated, setLocalHydrated] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
   const [pages, setPages] = useState<Page[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -92,23 +99,79 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (saved && Array.isArray(saved.pages)) {
       setPages(saved.pages);
       setNicknameState(saved.nickname || DEFAULT_NICKNAME);
-      setAuthed(!!saved.authed);
     } else {
       setPages(seedPages());
     }
-    setHydrated(true);
+    setLocalHydrated(true);
   }, []);
+
+  // ---- Supabase profile (auth.users 1:1 profile) ----
+  const loadedProfileFor = useRef<string | null>(null);
+
+  const loadProfile = useCallback(async (user: User) => {
+    if (loadedProfileFor.current === user.id) return;
+    loadedProfileFor.current = user.id;
+    const { data, error } = await supabase
+      .from("profile")
+      .select("name")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (error) {
+      loadedProfileFor.current = null;
+      return;
+    }
+    if (data) {
+      if (data.name) setNicknameState(data.name);
+      return;
+    }
+    // DB 트리거가 프로필을 만들기 전에 가입한 계정 대비: 구글 표시 이름으로 생성
+    const meta = user.user_metadata as Record<string, unknown>;
+    const displayName =
+      (typeof meta.full_name === "string" && meta.full_name) ||
+      (typeof meta.name === "string" && meta.name) ||
+      user.email?.split("@")[0] ||
+      null;
+    const { data: created } = await supabase
+      .from("profile")
+      .upsert({ user_id: user.id, name: displayName }, { onConflict: "user_id" })
+      .select("name")
+      .single();
+    if (created?.name) setNicknameState(created.name);
+  }, []);
+
+  // ---- Supabase auth session ----
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setAuthed(!!session);
+      setEmail(session?.user.email ?? null);
+      setUserId(session?.user.id ?? null);
+      if (session) void loadProfile(session.user);
+      setAuthReady(true);
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthed(!!session);
+      setEmail(session?.user.email ?? null);
+      setUserId(session?.user.id ?? null);
+      if (session) void loadProfile(session.user);
+      else loadedProfileFor.current = null;
+    });
+    return () => subscription.unsubscribe();
+  }, [loadProfile]);
+
+  const hydrated = localHydrated && authReady;
 
   // ---- persist ----
   useEffect(() => {
     if (!hydrated) return;
     try {
-      const payload: PersistedState = { pages, nickname, authed };
+      const payload: PersistedState = { pages, nickname };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       /* ignore quota / private-mode errors */
     }
-  }, [hydrated, pages, nickname, authed]);
+  }, [hydrated, pages, nickname]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -123,8 +186,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const login = useCallback(() => setAuthed(true), []);
-  const logout = useCallback(() => setAuthed(false), []);
+  const login = useCallback(() => {
+    void supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+  }, []);
+  const logout = useCallback(() => {
+    void supabase.auth.signOut();
+  }, []);
 
   const createPage = useCallback(
     (title?: string) => {
@@ -165,6 +235,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setNickname = useCallback((value: string) => setNicknameState(value), []);
 
+  const saveProfile = useCallback(
+    async (name: string) => {
+      if (!userId) return false;
+      const trimmed = name.trim();
+      const { error } = await supabase
+        .from("profile")
+        .upsert(
+          { user_id: userId, name: trimmed || null },
+          { onConflict: "user_id" },
+        );
+      if (error) return false;
+      setNicknameState(trimmed);
+      return true;
+    },
+    [userId],
+  );
+
   const askDelete = useCallback((id: string) => setConfirmId(id), []);
   const cancelDelete = useCallback(() => setConfirmId(null), []);
 
@@ -173,6 +260,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value: Store = {
     hydrated,
     authed,
+    email,
     nickname,
     pages,
     login,
@@ -181,6 +269,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updatePage,
     deletePage,
     setNickname,
+    saveProfile,
     toast,
     showToast,
     confirmId,

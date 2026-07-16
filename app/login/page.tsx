@@ -14,10 +14,8 @@ export default function LoginPage() {
     if (hydrated && authed) router.replace("/");
   }, [hydrated, authed, router]);
 
-  const onLogin = () => {
-    login();
-    router.replace("/");
-  };
+  // Kicks off the Google OAuth redirect; we land back here with a session.
+  const onLogin = () => login();
 
   return (
     <div

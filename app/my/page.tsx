@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ds/Button";
@@ -10,12 +10,15 @@ export default function MyPage() {
   const {
     hydrated,
     authed,
+    email,
     nickname,
     setNickname,
+    saveProfile,
     showToast,
     logout,
   } = useStore();
   const router = useRouter();
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (hydrated && !authed) router.replace("/login");
@@ -23,7 +26,16 @@ export default function MyPage() {
 
   if (!hydrated || !authed) return null;
 
-  const saveNickname = () => showToast("별명이 저장되었어요");
+  const saveNickname = async () => {
+    if (!nickname.trim()) {
+      showToast("별명을 입력해 주세요");
+      return;
+    }
+    setSaving(true);
+    const ok = await saveProfile(nickname);
+    setSaving(false);
+    showToast(ok ? "별명이 저장되었어요" : "저장에 실패했어요. 다시 시도해 주세요");
+  };
   const changeAvatar = () => showToast("데모에서는 이미지 업로드가 준비 중이에요");
   const onLogout = () => {
     logout();
@@ -107,12 +119,17 @@ export default function MyPage() {
                 fontSize: 15,
               }}
             >
-              ivy@gmail.com
+              {email ?? "이메일 정보 없음"}
             </div>
           </div>
 
-          <Button variant="primary" fullWidth onClick={saveNickname}>
-            저장
+          <Button
+            variant="primary"
+            fullWidth
+            disabled={saving}
+            onClick={() => void saveNickname()}
+          >
+            {saving ? "저장 중…" : "저장"}
           </Button>
 
           <div
