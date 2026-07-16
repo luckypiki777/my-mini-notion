@@ -63,6 +63,10 @@ interface Store {
   setNickname: (value: string) => void;
   saveProfile: (name: string) => Promise<boolean>;
 
+  // sidebar (세션 내 UI 상태 — localStorage 비영속)
+  sidebarCollapsed: boolean;
+  toggleSidebar: () => void;
+
   // toast
   toast: string | null;
   showToast: (msg: string) => void;
@@ -84,6 +88,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
   const [pages, setPages] = useState<Page[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -252,6 +257,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [userId],
   );
 
+  const toggleSidebar = useCallback(
+    () => setSidebarCollapsed((prev) => !prev),
+    [],
+  );
+
   const askDelete = useCallback((id: string) => setConfirmId(id), []);
   const cancelDelete = useCallback(() => setConfirmId(null), []);
 
@@ -270,6 +280,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     deletePage,
     setNickname,
     saveProfile,
+    sidebarCollapsed,
+    toggleSidebar,
     toast,
     showToast,
     confirmId,

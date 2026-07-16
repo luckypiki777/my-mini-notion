@@ -29,6 +29,72 @@ const collapseButton = () =>
 const expandButton = () =>
   screen.getByRole("button", { name: "사이드바 펼치기" });
 
+describe("Sidebar 접힘 상태 유지 (US2)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("접힌 상태는 Sidebar가 언마운트됐다 재마운트되어도 유지된다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderSidebar();
+    await findSeedPage();
+
+    await user.click(collapseButton());
+
+    // 라우트 이동 재현: 같은 StoreProvider 아래에서 Sidebar만 내렸다 다시 올린다.
+    rerender(
+      <StoreProvider>
+        <div />
+      </StoreProvider>,
+    );
+    rerender(
+      <StoreProvider>
+        <Sidebar />
+      </StoreProvider>,
+    );
+
+    expect(expandButton()).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("검색")).not.toBeInTheDocument();
+  });
+
+  it("펼친 상태도 재마운트 후 그대로 유지된다", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderSidebar();
+    await findSeedPage();
+
+    await user.click(collapseButton());
+    await user.click(expandButton());
+
+    rerender(
+      <StoreProvider>
+        <div />
+      </StoreProvider>,
+    );
+    rerender(
+      <StoreProvider>
+        <Sidebar />
+      </StoreProvider>,
+    );
+
+    expect(collapseButton()).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("검색")).toBeInTheDocument();
+  });
+
+  it("접힘 상태는 localStorage에 저장되지 않는다 (비영속)", async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+    await findSeedPage();
+
+    await user.click(collapseButton());
+
+    const raw = localStorage.getItem("mininotion.v2");
+    expect(raw).not.toBeNull();
+    const persisted = JSON.parse(raw as string) as Record<string, unknown>;
+    expect(persisted).not.toHaveProperty("sidebarCollapsed");
+    expect(raw).not.toMatch(/sidebar/i);
+  });
+});
+
 describe("Sidebar 접기/펼치기 토글 (US1)", () => {
   beforeEach(() => {
     localStorage.clear();

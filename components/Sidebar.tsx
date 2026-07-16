@@ -26,12 +26,12 @@ const toggleButtonStyle = (hover: boolean): React.CSSProperties => ({
 });
 
 export function Sidebar() {
-  const { pages, nickname, createPage } = useStore();
+  const { pages, nickname, createPage, sidebarCollapsed, toggleSidebar } =
+    useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState("");
   const [userHover, setUserHover] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [toggleHover, setToggleHover] = useState(false);
 
   const q = search.trim().toLowerCase();
@@ -50,11 +50,11 @@ export function Sidebar() {
   };
 
   // 접힌 상태: 사이드바 전체를 숨기고 좌상단 펼치기 버튼만 남긴다.
-  if (collapsed) {
+  if (sidebarCollapsed) {
     return (
       <button
         aria-label="사이드바 펼치기"
-        onClick={() => setCollapsed(false)}
+        onClick={toggleSidebar}
         onMouseOver={() => setToggleHover(true)}
         onMouseOut={() => setToggleHover(false)}
         style={{
@@ -117,7 +117,7 @@ export function Sidebar() {
           onClick={(e) => {
             e.stopPropagation(); // 헤더 클릭(홈 이동)과 분리
             setToggleHover(false);
-            setCollapsed(true);
+            toggleSidebar();
           }}
           onMouseOver={() => setToggleHover(true)}
           onMouseOut={() => setToggleHover(false)}
