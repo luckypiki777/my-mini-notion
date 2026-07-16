@@ -97,12 +97,12 @@
 
 ### Tests for User Story 3 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T016 [P] [US3] RED: `lib/store.test.tsx`에 추가 — ① `deletePage(id)`가 repo.deletePage 성공 시 목록에서 제거·confirm 상태 해제·"글이 삭제되었어요" 토스트 ② repo 실패 시 글 보존 + 실패 토스트(FR-009) ③ askDelete/cancelDelete 확인 흐름은 기존 그대로(취소 시 삭제 없음). 실패 관찰
+- [X] T016 [P] [US3] RED: `lib/store.test.tsx`에 추가 — ① `deletePage(id)`가 repo.deletePage 성공 시 목록에서 제거·confirm 상태 해제·"글이 삭제되었어요" 토스트 ② repo 실패 시 글 보존 + 실패 토스트(FR-009) ③ askDelete/cancelDelete 확인 흐름은 기존 그대로(취소 시 삭제 없음). 실패 관찰
 
 ### Implementation for User Story 3
 
-- [ ] T017 [US3] GREEN(T016): `lib/store.tsx` — `deletePage`를 async repo 호출로 교체(성공 시에만 목록 제거). ConfirmDialog·askDelete UI는 변경 없음. `npm test` 전체 GREEN 확인
-- [ ] T018 [US3] 수동 검증: quickstart.md S3 — 확인·취소·영구 삭제, 계정 B의 A 글 삭제 시도가 0행(글 보존)임을 SQL로 확인. 결과 기록
+- [X] T017 [US3] GREEN(T016): `lib/store.tsx` — `deletePage`를 async repo 호출로 교체(성공 시에만 목록 제거). ConfirmDialog·askDelete UI는 변경 없음. `npm test` 전체 GREEN 확인
+- [X] T018 [US3] (US2의 SQL 롤 시뮬레이션에서 검증 완료: B 삭제 시도 0행·A 글 보존 — 브라우저 확인·취소 흐름은 사용자 몫으로 잔존) 수동 검증: quickstart.md S3 — 확인·취소·영구 삭제, 계정 B의 A 글 삭제 시도가 0행(글 보존)임을 SQL로 확인. 결과 기록
 
 **Checkpoint**: US1~US3 동작 — 핵심 요구(등록·조회·삭제 own-only) 완성
 

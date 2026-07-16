@@ -122,6 +122,49 @@ describe("createPage — 계정 저장 (US1)", () => {
   });
 });
 
+describe("deletePage — 계정 저장소 삭제 (US3)", () => {
+  it("repo 삭제 성공 시 목록에서 제거하고 확인 상태를 해제하며 알린다", async () => {
+    const repo = makeFakePageRepo(samplePages());
+    renderStore({ repo });
+    await waitFor(() => expect(store.hydrated).toBe(true));
+
+    act(() => store.askDelete("db-1"));
+    await act(async () => {
+      await store.deletePage("db-1");
+    });
+    expect(repo.calls).toContainEqual({ op: "deletePage", args: ["db-1"] });
+    expect(store.pages.map((p) => p.id)).toEqual(["db-2"]);
+    expect(store.confirmId).toBeNull();
+    expect(store.toast).toBe("글이 삭제되었어요");
+  });
+
+  it("repo 삭제 실패 시 글을 보존하고 실패를 알린다 (FR-009)", async () => {
+    const repo = makeFakePageRepo(samplePages());
+    renderStore({ repo });
+    await waitFor(() => expect(store.hydrated).toBe(true));
+
+    repo.failOn("deletePage");
+    await act(async () => {
+      await store.deletePage("db-1");
+    });
+    expect(store.pages).toEqual(samplePages());
+    expect(store.toast).toBe("삭제에 실패했어요");
+  });
+
+  it("확인 안내에서 취소하면 삭제되지 않는다", async () => {
+    const repo = makeFakePageRepo(samplePages());
+    renderStore({ repo });
+    await waitFor(() => expect(store.hydrated).toBe(true));
+
+    act(() => store.askDelete("db-1"));
+    expect(store.confirmTitle).toBe("첫 글");
+    act(() => store.cancelDelete());
+    expect(store.confirmId).toBeNull();
+    expect(store.pages).toEqual(samplePages());
+    expect(repo.calls.filter((c) => c.op === "deletePage")).toHaveLength(0);
+  });
+});
+
 describe("updatePage — 자동 저장 (US1)", () => {
   // 주의: RTL의 waitFor/findBy는 vitest 페이크 타이머를 감지하지 못한다.
   // 하이드레이션은 실제 타이머로 끝낸 뒤, 디바운스 구간에만 페이크 타이머를 쓰고

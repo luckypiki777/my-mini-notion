@@ -53,7 +53,7 @@ interface Store {
   // pages
   createPage: (title?: string) => Promise<string | null>;
   updatePage: (id: string, patch: PagePatch) => void;
-  deletePage: (id: string) => void;
+  deletePage: (id: string) => Promise<void>;
 
   // profile
   setNickname: (value: string) => void;
@@ -257,12 +257,18 @@ export function StoreProvider({
   }, []);
 
   const deletePage = useCallback(
-    (id: string) => {
-      setPages((prev) => prev.filter((p) => p.id !== id));
+    async (id: string) => {
       setConfirmId(null);
-      showToast("글이 삭제되었어요");
+      try {
+        await repo.deletePage(id);
+        setPages((prev) => prev.filter((p) => p.id !== id));
+        showToast("글이 삭제되었어요");
+      } catch {
+        // 삭제 실패 — 글은 보존하고 알림만 (FR-009)
+        showToast("삭제에 실패했어요");
+      }
     },
-    [showToast],
+    [repo, showToast],
   );
 
   const setNickname = useCallback((value: string) => setNicknameState(value), []);
