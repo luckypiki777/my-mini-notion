@@ -185,6 +185,22 @@ textarea::placeholder {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+.mn-intro {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: 400 15px/1.6 var(--font-sans);
+  color: var(--text-body);
+  background: #fff;
+  outline: none;
+}
+.mn-intro:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
 .mn-recent {
   text-align: left;
   cursor: pointer;

@@ -48,14 +48,14 @@
 
 ### Tests for User Story 1 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T004 [US1] [RED] `app/my/page.test.tsx` 신규 작성 — 실제 `StoreProvider`+실제 `MyPage`를 렌더하고 `@/lib/supabase` 모듈만 완전한 응답 형태로 대체(fake 세션 포함), `next/navigation`은 기존 doc 테스트 패턴대로 mock (research R7, contract 검증 매핑). 테스트: (1) 미등록 시 "자기소개" 라벨 + placeholder "자기소개를 입력하세요" + 카운터 `0/500` 표시(AC1·FR-008), (2) `select("name, introduction")` 응답의 자기소개가 textarea에 표시(AC3·FR-004), (3) 입력 후 저장 → upsert 페이로드 `{ user_id, name, introduction }`(trim 규약) + 토스트 "프로필이 저장되었어요"(AC2), (4) upsert 실패 응답 → 토스트 "저장에 실패했어요. 다시 시도해 주세요" + 입력값 화면 보존(FR-005), (5) 501코드포인트 붙여넣기 → 값이 500으로 clamp되고 카운터 `500/500`(FR-006), (6) 별명 공백 시 "별명을 입력해 주세요" + 네트워크 호출 없음(FR-009 회귀 가드 — 기존 동작이라 즉시 통과 허용). `npm test app/my/page.test.tsx` 실행해 (1)~(5)가 **기능 부재로 FAIL함을 관찰**
+- [X] T004 [US1] [RED] `app/my/page.test.tsx` 신규 작성 — 실제 `StoreProvider`+실제 `MyPage`를 렌더하고 `@/lib/supabase` 모듈만 완전한 응답 형태로 대체(fake 세션 포함), `next/navigation`은 기존 doc 테스트 패턴대로 mock (research R7, contract 검증 매핑). 테스트: (1) 미등록 시 "자기소개" 라벨 + placeholder "자기소개를 입력하세요" + 카운터 `0/500` 표시(AC1·FR-008), (2) `select("name, introduction")` 응답의 자기소개가 textarea에 표시(AC3·FR-004), (3) 입력 후 저장 → upsert 페이로드 `{ user_id, name, introduction }`(trim 규약) + 토스트 "프로필이 저장되었어요"(AC2), (4) upsert 실패 응답 → 토스트 "저장에 실패했어요. 다시 시도해 주세요" + 입력값 화면 보존(FR-005), (5) 501코드포인트 붙여넣기 → 값이 500으로 clamp되고 카운터 `500/500`(FR-006), (6) 별명 공백 시 "별명을 입력해 주세요" + 네트워크 호출 없음(FR-009 회귀 가드 — 기존 동작이라 즉시 통과 허용). `npm test app/my/page.test.tsx` 실행해 (1)~(5)가 **기능 부재로 FAIL함을 관찰**
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] [GREEN] `lib/store.tsx` 확장 — `Store`에 `introduction: string`·`setIntroduction` 추가, `loadProfile`의 select를 `"name, introduction"`으로 확장해 상태 반영(null→`""`), `saveProfile(name, introduction)` 시그니처 확장(단일 upsert에 `normalizeIntro` 적용, 실패 시 상태 불변·`false`) — data-model.md §2, contract B·C 준수. 관련 테스트 GREEN 전환 관찰
-- [ ] T006 [P] [US1] `app/globals.css`에 `.mn-intro` 페이지 레벨 클래스 추가(기존 토큰만: `--border-strong`·`--radius-sm`·`--focus-ring` 등, contract A 스타일 계약) **그리고 같은 커밋에서** `DESIGN.md` §7에 `.mn-intro` 행 추가 (헌장 원칙 II)
-- [ ] T007 [US1] `app/my/page.tsx` 수정 — 별명과 이메일 블록 사이에 `.mn-eyebrow` "자기소개" + `<textarea className="mn-intro">`(placeholder, `clampIntro` onChange) + `countChars(introduction)/500` 카운터(`--text-faint`·`--fs-caption`), 기존 "저장" 버튼을 `saveProfile(nickname, introduction)`로 통합, 성공 토스트 문구 "프로필이 저장되었어요"로 변경(research R8) — contract A 준수 (T005·T006 이후)
-- [ ] T008 [US1] `npm test` 전체 실행 — US1 테스트 전부 **PASS(pristine) 관찰** + 기존 테스트(doc page·CharCounter·CoverImage 등) 회귀 0 확인 후 커밋
+- [X] T005 [US1] [GREEN] `lib/store.tsx` 확장 — `Store`에 `introduction: string`·`setIntroduction` 추가, `loadProfile`의 select를 `"name, introduction"`으로 확장해 상태 반영(null→`""`), `saveProfile(name, introduction)` 시그니처 확장(단일 upsert에 `normalizeIntro` 적용, 실패 시 상태 불변·`false`) — data-model.md §2, contract B·C 준수. 관련 테스트 GREEN 전환 관찰
+- [X] T006 [P] [US1] `app/globals.css`에 `.mn-intro` 페이지 레벨 클래스 추가(기존 토큰만: `--border-strong`·`--radius-sm`·`--focus-ring` 등, contract A 스타일 계약) **그리고 같은 커밋에서** `DESIGN.md` §7에 `.mn-intro` 행 추가 (헌장 원칙 II)
+- [X] T007 [US1] `app/my/page.tsx` 수정 — 별명과 이메일 블록 사이에 `.mn-eyebrow` "자기소개" + `<textarea className="mn-intro">`(placeholder, `clampIntro` onChange) + `countChars(introduction)/500` 카운터(`--text-faint`·`--fs-caption`), 기존 "저장" 버튼을 `saveProfile(nickname, introduction)`로 통합, 성공 토스트 문구 "프로필이 저장되었어요"로 변경(research R8) — contract A 준수 (T005·T006 이후)
+- [X] T008 [US1] `npm test` 전체 실행 — US1 테스트 전부 **PASS(pristine) 관찰** + 기존 테스트(doc page·CharCounter·CoverImage 등) 회귀 0 확인 후 커밋
 
 **Checkpoint**: US1 = MVP 완성. 등록·조회·피드백·500자 제한이 독립 동작
 

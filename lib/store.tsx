@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { Page, PersistedState } from "./types";
+import { normalizeIntro } from "./intro";
 import { supabase } from "./supabase";
 
 const STORAGE_KEY = "mininotion.v2";
@@ -61,7 +62,9 @@ interface Store {
 
   // profile
   setNickname: (value: string) => void;
-  saveProfile: (name: string) => Promise<boolean>;
+  introduction: string;
+  setIntroduction: (value: string) => void;
+  saveProfile: (name: string, introduction: string) => Promise<boolean>;
 
   // toast
   toast: string | null;
@@ -83,6 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
+  const [introduction, setIntroductionState] = useState("");
   const [pages, setPages] = useState<Page[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -113,7 +117,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     loadedProfileFor.current = user.id;
     const { data, error } = await supabase
       .from("profile")
-      .select("name")
+      .select("name, introduction")
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) {
@@ -122,6 +126,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     if (data) {
       if (data.name) setNicknameState(data.name);
+      setIntroductionState(data.introduction ?? "");
       return;
     }
     // DB 트리거가 프로필을 만들기 전에 가입한 계정 대비: 구글 표시 이름으로 생성
@@ -234,19 +239,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const setNickname = useCallback((value: string) => setNicknameState(value), []);
+  const setIntroduction = useCallback(
+    (value: string) => setIntroductionState(value),
+    [],
+  );
 
   const saveProfile = useCallback(
-    async (name: string) => {
+    async (name: string, intro: string) => {
       if (!userId) return false;
       const trimmed = name.trim();
+      const normalizedIntro = normalizeIntro(intro);
       const { error } = await supabase
         .from("profile")
         .upsert(
-          { user_id: userId, name: trimmed || null },
+          { user_id: userId, name: trimmed || null, introduction: normalizedIntro },
           { onConflict: "user_id" },
         );
       if (error) return false;
       setNicknameState(trimmed);
+      setIntroductionState(normalizedIntro ?? "");
       return true;
     },
     [userId],
@@ -269,6 +280,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updatePage,
     deletePage,
     setNickname,
+    introduction,
+    setIntroduction,
     saveProfile,
     toast,
     showToast,

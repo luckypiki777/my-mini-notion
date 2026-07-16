@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { countChars } from "@/lib/count";
+import { clampIntro, INTRO_MAX_LENGTH } from "@/lib/intro";
 import { Button } from "@/components/ds/Button";
 import { Avatar } from "@/components/ds/Avatar";
 
@@ -13,6 +15,8 @@ export default function MyPage() {
     email,
     nickname,
     setNickname,
+    introduction,
+    setIntroduction,
     saveProfile,
     showToast,
     logout,
@@ -26,15 +30,15 @@ export default function MyPage() {
 
   if (!hydrated || !authed) return null;
 
-  const saveNickname = async () => {
+  const onSave = async () => {
     if (!nickname.trim()) {
       showToast("별명을 입력해 주세요");
       return;
     }
     setSaving(true);
-    const ok = await saveProfile(nickname);
+    const ok = await saveProfile(nickname, introduction);
     setSaving(false);
-    showToast(ok ? "별명이 저장되었어요" : "저장에 실패했어요. 다시 시도해 주세요");
+    showToast(ok ? "프로필이 저장되었어요" : "저장에 실패했어요. 다시 시도해 주세요");
   };
   const changeAvatar = () => showToast("데모에서는 이미지 업로드가 준비 중이에요");
   const onLogout = () => {
@@ -108,6 +112,25 @@ export default function MyPage() {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div className="mn-eyebrow">자기소개</div>
+            <textarea
+              className="mn-intro"
+              value={introduction}
+              onChange={(e) => setIntroduction(clampIntro(e.target.value))}
+              placeholder="자기소개를 입력하세요"
+            />
+            <div
+              style={{
+                alignSelf: "flex-end",
+                color: "var(--text-faint)",
+                fontSize: "var(--fs-caption)",
+              }}
+            >
+              {countChars(introduction)}/{INTRO_MAX_LENGTH}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div className="mn-eyebrow">이메일</div>
             <div
               style={{
@@ -127,7 +150,7 @@ export default function MyPage() {
             variant="primary"
             fullWidth
             disabled={saving}
-            onClick={() => void saveNickname()}
+            onClick={() => void onSave()}
           >
             {saving ? "저장 중…" : "저장"}
           </Button>
