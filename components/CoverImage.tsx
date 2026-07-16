@@ -73,6 +73,7 @@ export function CoverImage({
       }}
     >
       {status !== "error" && (
+        // eslint-disable-next-line @next/next/no-img-element -- 외부 랜덤 이미지(cataas): 매 요청이 새 URL이라 next/image 최적화 대상이 아님
         <img
           alt=""
           src={`${endpoint}?n=${nonce}`}

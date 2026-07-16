@@ -128,9 +128,9 @@
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T021 [P] 잔재 제거 확인 — `grep -rn "localStorage\|mininotion\|seedPages\|PersistedState" lib app components` 결과가 글 저장 용도 0건(FR-010), 죽은 코드 삭제
-- [ ] T022 완료 게이트(헌법 V) — `npm test`(전체 GREEN·무결 출력), `npm run lint`(무경고), `npm run build`(성공)를 실행하고 출력 확인
-- [ ] T023 quickstart.md 전체 수동 검증 — S1~S5 + SC-004(3초 내 반영) + 테이블 구조 불변 SQL 재확인, 결과 기록
+- [X] T021 [P] (확인 완료 — 프로덕션 코드 0건, 정당한 잔존은 FR-010 검증 테스트·주석뿐. 불필요한 `localStorage.clear()` 4곳 삭제 + fake update/delete 반환을 실제 형태 `{data,error}`로 보정) 잔재 제거 확인 — `grep -rn "localStorage\|mininotion\|seedPages\|PersistedState" lib app components` 결과가 글 저장 용도 0건(FR-010), 죽은 코드 삭제
+- [X] T022 (통과 — test 69/69 GREEN·무결, lint "No ESLint warnings or errors", build 성공·7페이지 생성. ESLint 미설치 상태였어서 eslint+eslint-config-next 도입·`.eslintrc.json` 추가로 게이트를 실행 가능하게 함) 완료 게이트(헌법 V) — `npm test`(전체 GREEN·무결 출력), `npm run lint`(무경고), `npm run build`(성공)를 실행하고 출력 확인
+- [ ] T023 (테이블 구조 불변 SQL 재확인 완료: `page` 컬럼 정확히 5개(id, created_at, title, content, user_id)·RLS 정책 4개 존재. S1~S5 브라우저 수동 검증 + SC-004는 사용자 몫으로 잔존) quickstart.md 전체 수동 검증 — S1~S5 + SC-004(3초 내 반영) + 테이블 구조 불변 SQL 재확인, 결과 기록
 
 ---
 
