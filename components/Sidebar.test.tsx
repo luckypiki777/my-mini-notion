@@ -6,6 +6,11 @@ import { Sidebar } from "./Sidebar";
 
 // The sidebar reads routing state via next/navigation. Mock only that framework
 // boundary; the store, component, and DOM are all real (per the TDD mocking policy).
+//
+// US3 note: the keyboard/a11y tests passed on their first run (2026-07-16) —
+// the toggles were built as native <button aria-label=...> in US1, whose tests
+// already query by role+name. They are kept as regression guards for the a11y
+// contract (contracts/ui-contract.md C6/C7).
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useRouter: () => ({ replace: () => {}, push: () => {} }),
@@ -28,6 +33,68 @@ const collapseButton = () =>
   screen.getByRole("button", { name: "사이드바 접기" });
 const expandButton = () =>
   screen.getByRole("button", { name: "사이드바 펼치기" });
+
+describe("Sidebar 키보드·보조기술 접근성 (US3)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  /** Tab으로 대상 버튼까지 포커스를 옮긴다 (DOM 순서 변화에 견고하도록 한정 루프). */
+  async function tabTo(user: ReturnType<typeof userEvent.setup>, el: HTMLElement) {
+    for (let i = 0; i < 10 && document.activeElement !== el; i++) {
+      await user.tab();
+    }
+    expect(el).toHaveFocus();
+  }
+
+  it("키보드 Tab + Enter로 사이드바를 접을 수 있다", async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+    await findSeedPage();
+
+    await tabTo(user, collapseButton());
+    await user.keyboard("{Enter}");
+
+    expect(expandButton()).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("검색")).not.toBeInTheDocument();
+  });
+
+  it("키보드 Tab + Space로 사이드바를 펼칠 수 있다", async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+    await findSeedPage();
+
+    await user.click(collapseButton());
+    await tabTo(user, expandButton());
+    await user.keyboard(" ");
+
+    expect(collapseButton()).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("검색")).toBeInTheDocument();
+  });
+
+  it("토글 버튼은 수행할 동작을 설명하는 접근 가능한 이름을 가진다", async () => {
+    const user = userEvent.setup();
+    renderSidebar();
+    await findSeedPage();
+
+    // 펼친 상태: "사이드바 접기"만 존재
+    expect(
+      screen.getByRole("button", { name: "사이드바 접기" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "사이드바 펼치기" }),
+    ).not.toBeInTheDocument();
+
+    // 접힌 상태: "사이드바 펼치기"만 존재
+    await user.click(collapseButton());
+    expect(
+      screen.getByRole("button", { name: "사이드바 펼치기" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "사이드바 접기" }),
+    ).not.toBeInTheDocument();
+  });
+});
 
 describe("Sidebar 접힘 상태 유지 (US2)", () => {
   beforeEach(() => {
