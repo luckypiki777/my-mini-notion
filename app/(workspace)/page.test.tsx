@@ -64,3 +64,11 @@ describe("HomePage 새 글 만들기 (003-supabase-page-storage US1)", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("HomePage 빈 상태 (003-supabase-page-storage US4)", () => {
+  it("글이 0개면 데모 글 없이 빈 상태 안내를 보여준다", async () => {
+    renderHome({ repo: makeFakePageRepo([]) });
+    expect(await screen.findByText("아직 글이 없어요")).toBeInTheDocument();
+    expect(screen.queryByText("회의 노트")).not.toBeInTheDocument();
+  });
+});

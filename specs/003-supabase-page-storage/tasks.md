@@ -116,11 +116,11 @@
 
 ### Tests for User Story 4 (보존 검증 — 신규 프로덕션 코드 없음 전제) ⚠️
 
-- [ ] T019 [P] [US4] `app/(workspace)/layout.test.tsx`(신규) — fake auth 세션 없음 주입 시 `router.replace("/login")` 호출·본문 미렌더(FR-008). `app/(workspace)/page.test.tsx`에 추가 — 세션 있음 + repo가 빈 배열 반환 시 "아직 글이 없어요" 빈 상태 렌더(시드 미생성). 기존 동작 보존 확인이 목적이므로 즉시 통과 허용; 실패하면 신규 결함 → T020에서 RED-GREEN으로 수정
+- [X] T019 [P] [US4] (즉시 통과 — 보존 검증 확인) `app/(workspace)/layout.test.tsx`(신규) — fake auth 세션 없음 주입 시 `router.replace("/login")` 호출·본문 미렌더(FR-008). `app/(workspace)/page.test.tsx`에 추가 — 세션 있음 + repo가 빈 배열 반환 시 "아직 글이 없어요" 빈 상태 렌더(시드 미생성). 기존 동작 보존 확인이 목적이므로 즉시 통과 허용; 실패하면 신규 결함 → T020에서 RED-GREEN으로 수정
 
 ### Implementation for User Story 4
 
-- [ ] T020 [US4] T019 실패 시에만: `app/(workspace)/layout.tsx`·`app/(workspace)/page.tsx` 보정 후 GREEN 확인. 통과 시 무변경 기록
+- [X] T020 [US4] (T019 전부 통과 — 무변경 기록) T019 실패 시에만: `app/(workspace)/layout.tsx`·`app/(workspace)/page.tsx` 보정 후 GREEN 확인. 통과 시 무변경 기록
 
 **Checkpoint**: 전 스토리 완성
 
