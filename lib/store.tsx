@@ -16,6 +16,9 @@ import { profileRepo, type ProfileRepo, type ProfileUser } from "./profileRepo";
 
 const DEFAULT_NICKNAME = "아이비";
 
+// 입력이 멈춘 뒤 이 시간이 지나면 자동 저장된다 (research R4).
+export const SAVE_DEBOUNCE_MS = 800;
+
 // 스토어가 사용하는 인증 표면만 구조적으로 요구 — 실제 supabase.auth가 이
 // 타입을 만족하고, 테스트는 같은 모양의 fake를 주입한다.
 export interface AuthSession {
@@ -40,13 +43,15 @@ interface Store {
   email: string | null;
   nickname: string;
   pages: Page[];
+  /** 자동 저장 진행 중 여부 (문서 화면의 저장 인디케이터용) */
+  saving: boolean;
 
   // auth
   login: () => void;
   logout: () => void;
 
   // pages
-  createPage: (title?: string) => string;
+  createPage: (title?: string) => Promise<string | null>;
   updatePage: (id: string, patch: PagePatch) => void;
   deletePage: (id: string) => void;
 
@@ -90,6 +95,7 @@ export function StoreProvider({
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
   const [pages, setPages] = useState<Page[]>([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -189,24 +195,65 @@ export function StoreProvider({
   }, [auth]);
 
   const createPage = useCallback(
-    (title?: string) => {
-      const id = "p" + Date.now();
-      const page: Page = {
-        id,
-        icon: "📄",
-        title: (title || "").trim() || "제목 없음",
-        content: "",
-        updatedAt: Date.now(),
-      };
-      setPages((prev) => [page, ...prev]);
-      showToast("새 글이 만들어졌어요");
-      return id;
+    async (title?: string) => {
+      if (!userId) return null;
+      try {
+        const page = await repo.createPage(title ?? "", userId);
+        setPages((prev) => [page, ...prev]);
+        showToast("새 글이 만들어졌어요");
+        return page.id;
+      } catch {
+        showToast("글을 만들지 못했어요");
+        return null;
+      }
     },
-    [showToast],
+    [userId, repo, showToast],
   );
 
-  const updatePage = useCallback((id: string, patch: PagePatch) => {
-    setPages((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  // ---- 자동 저장: 낙관적 로컬 반영 + 페이지별 디바운스 ----
+  const pendingSaves = useRef(
+    new Map<string, { patch: PagePatch; timer: ReturnType<typeof setTimeout> }>(),
+  );
+  const inflightSaves = useRef(0);
+
+  const flushSave = useCallback(
+    (id: string, patch: PagePatch) => {
+      inflightSaves.current += 1;
+      setSaving(true);
+      void repo
+        .updatePage(id, patch)
+        .catch(() => showToast("저장에 실패했어요"))
+        .finally(() => {
+          inflightSaves.current -= 1;
+          if (inflightSaves.current === 0) setSaving(false);
+        });
+    },
+    [repo, showToast],
+  );
+
+  const updatePage = useCallback(
+    (id: string, patch: PagePatch) => {
+      setPages((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      );
+      const pending = pendingSaves.current.get(id);
+      if (pending) clearTimeout(pending.timer);
+      const merged = { ...pending?.patch, ...patch };
+      const timer = setTimeout(() => {
+        pendingSaves.current.delete(id);
+        flushSave(id, merged);
+      }, SAVE_DEBOUNCE_MS);
+      pendingSaves.current.set(id, { patch: merged, timer });
+    },
+    [flushSave],
+  );
+
+  // 언마운트 시 대기 중 타이머 정리 (테스트·페이지 전환 안전망)
+  useEffect(() => {
+    const saves = pendingSaves.current;
+    return () => {
+      for (const { timer } of saves.values()) clearTimeout(timer);
+    };
   }, []);
 
   const deletePage = useCallback(
@@ -245,6 +292,7 @@ export function StoreProvider({
     email,
     nickname,
     pages,
+    saving,
     login,
     logout,
     createPage,

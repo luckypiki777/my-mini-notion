@@ -56,15 +56,15 @@
 
 ### Tests for User Story 1 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T007 [P] [US1] RED: `lib/store.test.tsx`에 추가 — ① `createPage("제목")`이 repo.createPage(세션 uid 전달) 성공 시 DB가 준 id 반환·목록 선두 추가·"새 글이 만들어졌어요" 토스트, repo 실패 시 `null` 반환 + 실패 토스트 + 목록 불변 ② `updatePage`가 로컬 상태 즉시 반영(낙관적), fake timers로 800ms 디바운스 후 repo.updatePage **1회** 호출(연타 시에도 1회), 진행 중 `saving=true`→완료 후 `false` ③ repo.updatePage 실패 시 실패 토스트. 실패 관찰
-- [ ] T008 [P] [US1] RED: `app/(workspace)/doc/[id]/page.test.tsx`에 추가 — ① `saving=true`일 때 "저장 중…", 완료 후 "저장됨 ✓" 표시 ② "마지막 수정" 대신 "만든 날짜" 라벨 표시. 실패 관찰
-- [ ] T009 [P] [US1] RED: `app/(workspace)/page.test.tsx`(신규)와 `components/Sidebar.test.tsx`(신규) 작성 — fake repo/auth 주입, next/navigation은 기존 방식대로 프레임워크 경계만 목: ① 홈 `/page 제목` 입력 후 Enter → 생성된 DB id로 `router.push("/doc/<id>")` ② 생성 실패(null) 시 라우팅 안 함 ③ 사이드바 "＋ 새 페이지" 동일 동작. 실패 관찰
+- [X] T007 [P] [US1] RED: `lib/store.test.tsx`에 추가 — ① `createPage("제목")`이 repo.createPage(세션 uid 전달) 성공 시 DB가 준 id 반환·목록 선두 추가·"새 글이 만들어졌어요" 토스트, repo 실패 시 `null` 반환 + 실패 토스트 + 목록 불변 ② `updatePage`가 로컬 상태 즉시 반영(낙관적), fake timers로 800ms 디바운스 후 repo.updatePage **1회** 호출(연타 시에도 1회), 진행 중 `saving=true`→완료 후 `false` ③ repo.updatePage 실패 시 실패 토스트. 실패 관찰
+- [X] T008 [P] [US1] RED: `app/(workspace)/doc/[id]/page.test.tsx`에 추가 — ① `saving=true`일 때 "저장 중…", 완료 후 "저장됨 ✓" 표시 ② "마지막 수정" 대신 "만든 날짜" 라벨 표시. 실패 관찰
+- [X] T009 [P] [US1] RED: `app/(workspace)/page.test.tsx`(신규)와 `components/Sidebar.test.tsx`(신규) 작성 — fake repo/auth 주입, next/navigation은 기존 방식대로 프레임워크 경계만 목: ① 홈 `/page 제목` 입력 후 Enter → 생성된 DB id로 `router.push("/doc/<id>")` ② 생성 실패(null) 시 라우팅 안 함 ③ 사이드바 "＋ 새 페이지" 동일 동작. 실패 관찰
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] GREEN(T007): `lib/store.tsx` — `createPage`를 `async (title?) => Promise<string | null>`로 교체(repo 호출, 세션 uid, 매핑된 Page 선두 추가), `updatePage`를 낙관적 갱신 + 페이지별 800ms 디바운스 repo 저장으로 교체, `saving: boolean` 노출, 실패 토스트(FR-009). `npm test lib/store.test.tsx` GREEN 확인
-- [ ] T011 [US1] GREEN(T008): `app/(workspace)/doc/[id]/page.tsx` — 저장 인디케이터를 `saving`으로 구동("저장 중…"/"저장됨 ✓", 기존 `--nt-green` 토큰 재사용), 라벨 "만든 날짜 ·"로 변경. **작업 전 DESIGN.md 확인(헌법 II) — 신규 토큰 없음 예상, 문구·상태만**. GREEN 확인
-- [ ] T012 [US1] GREEN(T009): `app/(workspace)/page.tsx`와 `components/Sidebar.tsx` — `make`/`newPage`를 async로: `const id = await createPage(...)`, `id` 있을 때만 `router.push`. `npm test` 전체 GREEN 확인
+- [X] T010 [US1] GREEN(T007): `lib/store.tsx` — `createPage`를 `async (title?) => Promise<string | null>`로 교체(repo 호출, 세션 uid, 매핑된 Page 선두 추가), `updatePage`를 낙관적 갱신 + 페이지별 800ms 디바운스 repo 저장으로 교체, `saving: boolean` 노출, 실패 토스트(FR-009). `npm test lib/store.test.tsx` GREEN 확인
+- [X] T011 [US1] GREEN(T008): `app/(workspace)/doc/[id]/page.tsx` — 저장 인디케이터를 `saving`으로 구동("저장 중…"/"저장됨 ✓", 기존 `--nt-green` 토큰 재사용), 라벨 "만든 날짜 ·"로 변경. **작업 전 DESIGN.md 확인(헌법 II) — 신규 토큰 없음 예상, 문구·상태만**. GREEN 확인
+- [X] T012 [US1] GREEN(T009): `app/(workspace)/page.tsx`와 `components/Sidebar.tsx` — `make`/`newPage`를 async로: `const id = await createPage(...)`, `id` 있을 때만 `router.push`. `npm test` 전체 GREEN 확인
 
 **Checkpoint**: US1 완전 동작 — quickstart S1 수동 검증 통과 시 MVP 배포 가능
 

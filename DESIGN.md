@@ -434,7 +434,7 @@ _출처: `app/globals.css` (`.mn-*`), `app/(workspace)/page.tsx`, `app/(workspac
 | --- | --- | --- |
 | **로그인** | `app/login/page.tsx` | `--surface-panel` 바탕 중앙에 카드(폭 340, `padding: 40px 34px`, `--radius-lg`, `--shadow-xs`, `mn-pop 200ms`). N 마크 56×56(radius 12) + `미니 노션` 700 26px + 설명 + `구글로 계속하기`(secondary lg fullWidth). |
 | **워크스페이스 홈** | `app/(workspace)/page.tsx` | 본문 `maxWidth: 720`, `padding: 56px 40px`. 인사말 `좋은 오후예요, {nickname} 👋`(700 30px) + `.mn-slash` 슬래시 입력 + `만들기`(primary) + `최근 글` 2열 그리드(`.mn-recent` 카드) 또는 빈 상태(점선 테두리). |
-| **글 상세** | `app/(workspace)/doc/[id]/page.tsx` | 상단 브레드크럼 바(`내 글 / {제목}` + `저장됨 ✓`(`--nt-green`) + `🗑 삭제`(danger sm)). 스크롤 영역 최상단에 **커버 배너**(CoverImage, 풀블리드 고정 높이 `--cover-h`)가 제목 위에 놓인다(§6.5). 에디터 `maxWidth: 720`, `padding: 44px 40px 80px`: 아이콘 46px → `.mn-title-in` → 메타 → 구분선 → `.mn-body-in`. 편집 페인 루트(`position: relative`) 우측 하단에 **글자 수 카운터**(CharCounter 배지)를 스크롤 영역 밖에 절대 배치해 본문 스크롤과 무관하게 항상 표시(§6.5). |
+| **글 상세** | `app/(workspace)/doc/[id]/page.tsx` | 상단 브레드크럼 바(`내 글 / {제목}` + 자동 저장 상태 `저장 중…`(`--text-muted`)/`저장됨 ✓`(`--nt-green`) + `🗑 삭제`(danger sm)). 메타 라벨은 `만든 날짜 ·`(수정 시각 컬럼이 없어 생성 시각 표기). 스크롤 영역 최상단에 **커버 배너**(CoverImage, 풀블리드 고정 높이 `--cover-h`)가 제목 위에 놓인다(§6.5). 에디터 `maxWidth: 720`, `padding: 44px 40px 80px`: 아이콘 46px → `.mn-title-in` → 메타 → 구분선 → `.mn-body-in`. 편집 페인 루트(`position: relative`) 우측 하단에 **글자 수 카운터**(CharCounter 배지)를 스크롤 영역 밖에 절대 배치해 본문 스크롤과 무관하게 항상 표시(§6.5). |
 | **마이 페이지** | `app/my/page.tsx` | `--surface-panel` 바탕. `← 업무로 돌아가기`(ghost) + 카드(폭 380, `--radius-lg`, `--shadow-xs`, `padding: 28`): Avatar 64 + `이미지 변경` + `.mn-nick` 별명 + 이메일(읽기전용) + `저장`(primary) + `로그아웃`(ghost). |
 
 ### 8.3 레퍼런스 시안 의도 (`03-reference-design.png`)

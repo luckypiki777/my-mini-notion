@@ -25,9 +25,9 @@ export function Sidebar() {
   const noResults = q !== "" && filtered.length === 0;
 
   const openPage = (id: string) => router.push(`/doc/${id}`);
-  const newPage = () => {
-    const id = createPage("");
-    router.push(`/doc/${id}`);
+  const newPage = async () => {
+    const id = await createPage("");
+    if (id) router.push(`/doc/${id}`);
   };
 
   return (

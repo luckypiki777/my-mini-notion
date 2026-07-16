@@ -10,7 +10,7 @@ import { countChars } from "@/lib/count";
 import { relTime } from "@/lib/time";
 
 export default function DocPage() {
-  const { pages, updatePage, askDelete } = useStore();
+  const { pages, saving, updatePage, askDelete } = useStore();
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -80,16 +80,17 @@ export default function DocPage() {
             flex: "none",
           }}
         >
+          {/* 자동 저장 상태 — 진행 중이면 muted, 완료면 green (기존 토큰 재사용) */}
           <span
             style={{
               fontSize: 12.5,
-              color: "var(--nt-green)",
+              color: saving ? "var(--text-muted)" : "var(--nt-green)",
               display: "flex",
               alignItems: "center",
               gap: 4,
             }}
           >
-            저장됨 ✓
+            {saving ? "저장 중…" : "저장됨 ✓"}
           </span>
           <Button variant="danger" size="sm" onClick={() => askDelete(page.id)}>
             🗑 삭제
@@ -124,8 +125,9 @@ export default function DocPage() {
               placeholder="제목 없음"
             />
           </div>
+          {/* page 테이블에는 수정 시각이 없다 — updatedAt은 생성 시각(created_at) */}
           <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>
-            마지막 수정 · {relTime(page.updatedAt)}
+            만든 날짜 · {relTime(page.updatedAt)}
           </div>
           <div
             style={{

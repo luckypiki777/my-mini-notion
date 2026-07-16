@@ -20,8 +20,9 @@ export default function HomePage() {
     [pages],
   );
 
-  const make = (title: string) => {
-    const id = createPage(title);
+  const make = async (title: string) => {
+    const id = await createPage(title);
+    if (!id) return; // 저장 실패 — 토스트는 스토어가 띄우고 입력은 유지
     setSlash("");
     router.push(`/doc/${id}`);
   };
@@ -29,7 +30,7 @@ export default function HomePage() {
   const createFromSlash = () => {
     const v = slash.trim();
     if (v.toLowerCase().startsWith("/page")) {
-      make(v.slice(5));
+      void make(v.slice(5));
     } else if (v === "") {
       showToast("/page 라고 입력해 주세요");
     } else {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StoreProvider } from "@/lib/store";
 import type { Page } from "@/lib/types";
@@ -158,6 +158,50 @@ describe("DocPage character counter placement (US3)", () => {
     await findContentArea();
     const counter = screen.getByText(/^\d+자$/);
     expect(hasScrollableAncestor(counter)).toBe(false);
+  });
+});
+
+describe("DocPage 자동 저장 표시 (003-supabase-page-storage US1)", () => {
+  beforeEach(() => {
+    params.id = "p1";
+  });
+
+  it("저장이 진행 중이면 '저장 중…'을, 끝나면 '저장됨 ✓'을 표시한다", async () => {
+    // 하이드레이션(findBy)은 실제 타이머로 끝내고, 디바운스 구간만 페이크 타이머로
+    // 제어한다 — RTL waitFor/findBy는 vitest 페이크 타이머 아래에서 멈춘다.
+    const harness = makeDocHarness();
+    const release = harness.repo.holdUpdates();
+    renderDocPage(harness);
+    const area = await findContentArea();
+
+    vi.useFakeTimers();
+    try {
+      const user = userEvent.setup({
+        advanceTimers: (ms) => {
+          vi.advanceTimersByTime(ms);
+        },
+      });
+      await user.type(area, "!");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(800);
+      });
+      expect(screen.getByText("저장 중…")).toBeInTheDocument();
+
+      release();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(screen.getByText("저장됨 ✓")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("생성 시각 라벨을 '만든 날짜'로 표시한다 (수정 시각 컬럼 없음)", async () => {
+    renderDocPage();
+    await findContentArea();
+    expect(screen.getByText(/만든 날짜/)).toBeInTheDocument();
+    expect(screen.queryByText(/마지막 수정/)).not.toBeInTheDocument();
   });
 });
 
