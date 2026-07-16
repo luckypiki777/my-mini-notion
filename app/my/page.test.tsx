@@ -191,3 +191,36 @@ describe("MyPage 자기소개 수정 (US2)", () => {
     });
   });
 });
+
+describe("MyPage 자기소개 비우기 (US3)", () => {
+  it("내용을 전부 지우고 저장하면 null이 저장되고 미등록 상태로 돌아간다", async () => {
+    const user = userEvent.setup();
+    h.profileRow = { name: "아이비", introduction: "지울 소개" };
+    renderMyPage();
+    const area = await findIntroArea();
+    expect(area.value).toBe("지울 소개");
+    await user.clear(area);
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("프로필이 저장되었어요")).toBeInTheDocument();
+    expect(h.upsertCalls).toHaveLength(1);
+    expect(h.upsertCalls[0].introduction).toBeNull();
+    expect(area.value).toBe("");
+    expect(area.placeholder).toBe("자기소개를 입력하세요");
+    expect(screen.getByText("0/500")).toBeInTheDocument();
+  });
+
+  it("공백과 줄바꿈만 입력하고 저장하면 null이 저장된다 (FR-007)", async () => {
+    const user = userEvent.setup();
+    h.profileRow = { name: "아이비", introduction: "지울 소개" };
+    renderMyPage();
+    const area = await findIntroArea();
+    await user.clear(area);
+    await user.click(area);
+    await user.paste("  \n\n  ");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("프로필이 저장되었어요")).toBeInTheDocument();
+    expect(h.upsertCalls).toHaveLength(1);
+    expect(h.upsertCalls[0].introduction).toBeNull();
+    expect(area.value).toBe("");
+  });
+});

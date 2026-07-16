@@ -87,11 +87,11 @@
 
 ### Tests for User Story 3 (acceptance — 공유 구현 검증) ⚠️
 
-- [ ] T011 [US3] `app/my/page.test.tsx`에 US3 수용 테스트 추가 — (1) 내용 전부 삭제 후 저장 → upsert 페이로드 `introduction: null` + 성공 토스트, 화면은 빈 입력 + placeholder(AC1·AC2), (2) 공백·줄바꿈만 입력 후 저장 → `introduction: null`(FR-007). 즉시 통과 시 회귀 가드 유지, 갭 발견 시 RED 관찰 후 최소 구현
+- [X] T011 [US3] `app/my/page.test.tsx`에 US3 수용 테스트 추가 — (1) 내용 전부 삭제 후 저장 → upsert 페이로드 `introduction: null` + 성공 토스트, 화면은 빈 입력 + placeholder(AC1·AC2), (2) 공백·줄바꿈만 입력 후 저장 → `introduction: null`(FR-007). 즉시 통과 시 회귀 가드 유지, 갭 발견 시 RED 관찰 후 최소 구현
 
 ### Implementation for User Story 3
 
-- [ ] T012 [US3] `npm test` 전체 실행 — US3 테스트 포함 전부 green 관찰 후 커밋
+- [X] T012 [US3] `npm test` 전체 실행 — US3 테스트 포함 전부 green 관찰 후 커밋
 
 **Checkpoint**: 세 스토리 모두 독립 기능 완성
 
