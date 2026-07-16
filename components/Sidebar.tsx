@@ -7,6 +7,7 @@ import { Input } from "./ds/Input";
 import { Button } from "./ds/Button";
 import { SidebarItem } from "./ds/SidebarItem";
 import { Avatar } from "./ds/Avatar";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Sidebar() {
   const { pages, nickname, createPage } = useStore();
@@ -138,8 +139,11 @@ export function Sidebar() {
         )}
       </div>
 
-      {/* footer: user → my page */}
+      {/* footer: theme toggle + user → my page */}
       <div style={{ borderTop: "1px solid var(--border-default)", paddingTop: 6 }}>
+        <div style={{ padding: "0 4px", marginBottom: 2 }}>
+          <ThemeToggle />
+        </div>
         <div
           onClick={() => router.push("/my")}
           onMouseOver={() => setUserHover(true)}

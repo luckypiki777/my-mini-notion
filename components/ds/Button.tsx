@@ -57,6 +57,8 @@ export interface ButtonProps {
   onClick?: () => void;
   style?: CSSProperties;
   title?: string;
+  "aria-pressed"?: boolean;
+  "aria-label"?: string;
 }
 
 export function Button({
@@ -70,6 +72,8 @@ export function Button({
   onClick,
   style = {},
   title,
+  "aria-pressed": ariaPressed,
+  "aria-label": ariaLabel,
 }: ButtonProps) {
   const s = sizes[size] || sizes.md;
   const v = variants[variant] || variants.secondary;
@@ -80,6 +84,8 @@ export function Button({
     <button
       type="button"
       title={title}
+      aria-pressed={ariaPressed}
+      aria-label={ariaLabel}
       onClick={disabled ? undefined : onClick}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => {

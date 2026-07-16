@@ -255,6 +255,8 @@ _출처: `app/globals.css` (`:root`, `@keyframes`)_
 | `onClick` | `() => void` | — |
 | `style` | `CSSProperties` | `{}` |
 | `title` | `string` | — |
+| `aria-pressed` | `boolean` | — (토글형 버튼의 눌림 상태) |
+| `aria-label` | `string` | — (접근 이름 재정의) |
 
 **Variant**
 
@@ -422,6 +424,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 | **Toast** (`components/Toast.tsx`) | 화면 하단 중앙 고정 알림 | `bottom: 28`, 배경 `--nt-ink`, `#fff`, `padding: 10px 18px`, `--radius-md`, `--shadow-sm`, `z: 60`, `mn-toast-in 200ms` |
 | **ConfirmDialog** (`components/ConfirmDialog.tsx`) | 오버레이(`rgba(15,15,15,.35)`, `mn-fade 120ms`) + 카드(폭 340, `#fff`, `--radius-lg`, `--shadow-menu`, `padding: 22`, `mn-pop 150ms`). 제목 700 17px + 본문 14px muted + `취소`(secondary)/`삭제`(danger) | 삭제 확인용 모달 |
 | **CharCounter** (`components/CharCounter.tsx`) | 내용 글자 수 배지 `"N자"`. 편집 페인 우측 하단에 고정(스크롤 영역 밖). 시각 표시 전용 — 자동 낭독(`aria-live`) 미사용. | 텍스트 `--text-faint`, `font-size: --fs-caption`, 배경 `--surface-page`, 테두리 `--border-default`, `--radius-full`, `--shadow-xs`, `padding: 3px 10px`; 배치는 페이지가 `position: absolute; right: 24; bottom: 18; pointer-events: none`로 담당 |
+| **ThemeToggle** (`components/ThemeToggle.tsx`) | 사이드바 푸터(마이페이지 행 위)의 테마 토글. DS Button(ghost·sm·fullWidth) 재사용, 라이트=`🌙 다크모드`/다크=`☀️ 라이트모드` 이모지+라벨. `aria-pressed`(다크=true) + `aria-label`(`다크모드로 전환`/`라이트모드로 전환`). 클릭 시 `lib/theme.ts`의 `applyTheme`으로 `html[data-theme]`(단일 진실)과 localStorage(`mininotion.theme`) 갱신 — 색은 §3.3 다크 팔레트가 CSS로 처리. 표시 상태는 `useSyncExternalStore`로 DOM 속성을 구독해 결정(서버 스냅숏 라이트 → 하이드레이션 안전) | 컨테이너 `padding: 0 4px` (사이드바 버튼 관례) |
 | **CoverImage** (`components/CoverImage.tsx`) | 글 상세 상단 커버 배너(제목 위). 고정 높이(`--cover-h`) 컨테이너에 고양이 사진 `<img>`(장식용 빈 `alt`) + 로딩 중 `.mn-skeleton` 오버레이 + 실패 시 "다시 시도"(Button secondary sm). `refreshKey`(=`${page.id}:${page.updatedAt}`) 변경마다 재조회, `?n=` nonce로 캐시버스팅, 5초 타임아웃 안전망. 이미지 소스: `https://cataas.com/cat/cute`. | `position: relative`, `overflow: hidden`, `object-fit: cover`; loading/loaded/error 어느 상태든 높이 `--cover-h` 고정(레이아웃 시프트 0), `data-status`로 상태 노출 |
 
 _출처: `components/ds/*.tsx`, `components/Sidebar.tsx`, `components/Toast.tsx`, `components/ConfirmDialog.tsx`, `components/CharCounter.tsx`, `components/CoverImage.tsx`_
