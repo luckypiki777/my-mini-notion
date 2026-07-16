@@ -2,6 +2,13 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StoreProvider } from "@/lib/store";
+import type { Page } from "@/lib/types";
+import {
+  makeFakePageRepo,
+  makeFakeAuth,
+  makeFakeProfileRepo,
+  testUser,
+} from "@/lib/testing/fakes";
 import DocPage from "./page";
 
 // The doc page reads route params via next/navigation. Mock only that framework
@@ -12,12 +19,30 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: () => {}, push: () => {} }),
 }));
 
-function renderDocPage() {
-  return render(
-    <StoreProvider>
+// 계정 저장 전환(003) 이후 글은 주입된 repo에서 온다 — localStorage 시딩 대신
+// fake repo/auth/profile을 주입한다. 검증 대상 행동(카운터·커버)은 그대로다.
+function docPages(): Page[] {
+  return [
+    { id: "p1", icon: "📄", title: "A", content: "hello", updatedAt: 0 },
+    { id: "p2", icon: "📄", title: "B", content: "안녕", updatedAt: 0 },
+  ];
+}
+
+function makeDocHarness(pages: Page[] = docPages()) {
+  return {
+    repo: makeFakePageRepo(pages),
+    auth: makeFakeAuth({ user: testUser }),
+    profile: makeFakeProfileRepo(),
+  };
+}
+
+function renderDocPage(harness = makeDocHarness()) {
+  const utils = render(
+    <StoreProvider repo={harness.repo} auth={harness.auth} profile={harness.profile}>
       <DocPage />
     </StoreProvider>,
   );
+  return { ...utils, harness };
 }
 
 /** Find the 내용 (content) textarea, waiting for the store to hydrate. */
@@ -84,38 +109,24 @@ describe("DocPage character counter accuracy (US2)", () => {
   });
 
   it("shows the current count immediately when a saved doc is opened", async () => {
-    localStorage.setItem(
-      "mininotion.v2",
-      JSON.stringify({
-        pages: [{ id: "p1", icon: "📄", title: "A", content: "hello", updatedAt: 0 }],
-        nickname: "t",
-        authed: true,
-      }),
-    );
-    renderDocPage();
+    renderDocPage(); // 기본 하네스: p1의 저장된 내용은 "hello"
     await findContentArea();
     expect(screen.getByText("5자")).toBeInTheDocument();
   });
 
   it("updates to the new document's count when switching docs (no stale value)", async () => {
-    localStorage.setItem(
-      "mininotion.v2",
-      JSON.stringify({
-        pages: [
-          { id: "p1", icon: "📄", title: "A", content: "hello", updatedAt: 0 },
-          { id: "p2", icon: "📄", title: "B", content: "안녕", updatedAt: 0 },
-        ],
-        nickname: "t",
-        authed: true,
-      }),
-    );
-    const { rerender } = renderDocPage();
+    const harness = makeDocHarness();
+    const { rerender } = renderDocPage(harness);
     await findContentArea();
     expect(screen.getByText("5자")).toBeInTheDocument();
 
     params.id = "p2";
     rerender(
-      <StoreProvider>
+      <StoreProvider
+        repo={harness.repo}
+        auth={harness.auth}
+        profile={harness.profile}
+      >
         <DocPage />
       </StoreProvider>,
     );
