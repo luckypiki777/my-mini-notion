@@ -391,7 +391,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 
 | 컴포넌트 | 구조 | 핵심 스타일 |
 | --- | --- | --- |
-| **Sidebar** (`components/Sidebar.tsx`) | `aside` (폭 `--sidebar-w`, 배경 `--surface-panel`, 우측 테두리) → 워크스페이스 헤더(N 마크 22×22, `--nt-ink`) + 검색(Input sm) + `＋ 새 페이지`(ghost) + eyebrow `내 글 · N` + 페이지 목록(SidebarItem) + 푸터(Avatar 24 → 마이페이지) | `padding: 10px 8px`, `gap: 6` |
+| **Sidebar** (`components/Sidebar.tsx`) | `aside` (폭 `--sidebar-w`, 배경 `--surface-panel`, 우측 테두리) → 워크스페이스 헤더(N 마크 22×22, `--nt-ink` + 우측 끝 **접기 버튼** `«`) + 검색(Input sm) + `＋ 새 페이지`(ghost) + eyebrow `내 글 · N` + 페이지 목록(SidebarItem) + 푸터(Avatar 24 → 마이페이지). **접힘 상태**에서는 `aside` 전체 대신 좌상단 고정(`position: fixed; top/left: 10`) **펼치기 버튼** `»` 하나만 렌더. 토글 버튼 공통: 24×24 네이티브 `button`, 테두리 없음, `--radius-sm`, 색 `--text-muted`, hover `--surface-hover`, 전환 `--dur-fast --ease-standard`, `aria-label` "사이드바 접기"/"사이드바 펼치기" | `padding: 10px 8px`, `gap: 6` |
 | **Toast** (`components/Toast.tsx`) | 화면 하단 중앙 고정 알림 | `bottom: 28`, 배경 `--nt-ink`, `#fff`, `padding: 10px 18px`, `--radius-md`, `--shadow-sm`, `z: 60`, `mn-toast-in 200ms` |
 | **ConfirmDialog** (`components/ConfirmDialog.tsx`) | 오버레이(`rgba(15,15,15,.35)`, `mn-fade 120ms`) + 카드(폭 340, `#fff`, `--radius-lg`, `--shadow-menu`, `padding: 22`, `mn-pop 150ms`). 제목 700 17px + 본문 14px muted + `취소`(secondary)/`삭제`(danger) | 삭제 확인용 모달 |
 | **CharCounter** (`components/CharCounter.tsx`) | 내용 글자 수 배지 `"N자"`. 편집 페인 우측 하단에 고정(스크롤 영역 밖). 시각 표시 전용 — 자동 낭독(`aria-live`) 미사용. | 텍스트 `--text-faint`, `font-size: --fs-caption`, 배경 `--surface-page`, 테두리 `--border-default`, `--radius-full`, `--shadow-xs`, `padding: 3px 10px`; 배치는 페이지가 `position: absolute; right: 24; bottom: 18; pointer-events: none`로 담당 |
@@ -426,7 +426,7 @@ _출처: `app/globals.css` (`.mn-*`), `app/(workspace)/page.tsx`, `app/(workspac
 ### 8.1 셸 (Shell)
 
 - **루트** (`app/layout.tsx`): `<html lang="ko">` → 전체 높이 `flex-column`, `overflow: hidden`. 하위에 `<Toast>`·`<ConfirmDialog>` 전역 배치. 메타데이터 title `"미니 노션"`.
-- **워크스페이스** (`app/(workspace)/layout.tsx`): 인증 가드(미로그인 → `/login`). **2단 셸** = `<Sidebar>`(좌, `--sidebar-w`) + `<main>`(우, `--surface-page`, `overflow: auto`).
+- **워크스페이스** (`app/(workspace)/layout.tsx`): 인증 가드(미로그인 → `/login`). **2단 셸** = `<Sidebar>`(좌, `--sidebar-w`) + `<main>`(우, `--surface-page`, `overflow: auto`). 사이드바를 접으면 `aside`가 사라지고 `main(flex: 1)`이 전체 폭을 차지하며, 좌상단 펼치기 버튼(§6.5)으로 복원한다(레이아웃 코드는 무변경 — 분기는 Sidebar 내부).
 
 ### 8.2 화면별 구성
 

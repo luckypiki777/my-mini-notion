@@ -61,8 +61,8 @@
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] Implement minimal toggle in `components/Sidebar.tsx` to pass T002: add local collapsed state (`useState(false)`); render collapse `<button aria-label="사이드바 접기">«</button>` at the right end of the workspace header row; when collapsed, render ONLY a fixed top-left `<button aria-label="사이드바 펼치기">»</button>` (`position: fixed`, top/left ≈ 10px) instead of the `aside` — the conditional branch stays INSIDE Sidebar so the `search` state survives (research.md D2). Style with existing tokens only: `--surface-hover`, `--radius-sm`, `--text-muted`, `--dur-fast` + `--ease-standard` (research.md D3, no new tokens). Run `npm test components/Sidebar.test.tsx` → all US1 tests PASS, then `npm test` → full suite green with pristine output
-- [ ] T004 [US1] Update `DESIGN.md` §6.5 (Sidebar composite row: 접기 버튼 + 접힘 시 좌상단 펼치기 버튼) and §8.1 (셸: 사이드바 접힘 상태 언급) in the SAME commit as T003 (Constitution Principle II); commit US1 (test + impl + DESIGN.md together)
+- [X] T003 [US1] Implement minimal toggle in `components/Sidebar.tsx` to pass T002: add local collapsed state (`useState(false)`); render collapse `<button aria-label="사이드바 접기">«</button>` at the right end of the workspace header row; when collapsed, render ONLY a fixed top-left `<button aria-label="사이드바 펼치기">»</button>` (`position: fixed`, top/left ≈ 10px) instead of the `aside` — the conditional branch stays INSIDE Sidebar so the `search` state survives (research.md D2). Style with existing tokens only: `--surface-hover`, `--radius-sm`, `--text-muted`, `--dur-fast` + `--ease-standard` (research.md D3, no new tokens). Run `npm test components/Sidebar.test.tsx` → all US1 tests PASS, then `npm test` → full suite green with pristine output
+- [X] T004 [US1] Update `DESIGN.md` §6.5 (Sidebar composite row: 접기 버튼 + 접힘 시 좌상단 펼치기 버튼) and §8.1 (셸: 사이드바 접힘 상태 언급) in the SAME commit as T003 (Constitution Principle II); commit US1 (test + impl + DESIGN.md together)
 
 **Checkpoint**: 사이드바 접기/펼치기 MVP 완결 — 독립 배포/시연 가능 (quickstart 시나리오 1~3)
 

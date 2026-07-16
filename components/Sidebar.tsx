@@ -8,12 +8,31 @@ import { Button } from "./ds/Button";
 import { SidebarItem } from "./ds/SidebarItem";
 import { Avatar } from "./ds/Avatar";
 
+const toggleButtonStyle = (hover: boolean): React.CSSProperties => ({
+  width: 24,
+  height: 24,
+  flex: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  border: "none",
+  borderRadius: "var(--radius-sm)",
+  background: hover ? "var(--surface-hover)" : "transparent",
+  color: "var(--text-muted)",
+  fontSize: 16,
+  lineHeight: 1,
+  cursor: "pointer",
+  transition: "background var(--dur-fast) var(--ease-standard)",
+});
+
 export function Sidebar() {
   const { pages, nickname, createPage } = useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState("");
   const [userHover, setUserHover] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [toggleHover, setToggleHover] = useState(false);
 
   const q = search.trim().toLowerCase();
   const filtered = pages.filter(
@@ -29,6 +48,27 @@ export function Sidebar() {
     const id = createPage("");
     router.push(`/doc/${id}`);
   };
+
+  // 접힌 상태: 사이드바 전체를 숨기고 좌상단 펼치기 버튼만 남긴다.
+  if (collapsed) {
+    return (
+      <button
+        aria-label="사이드바 펼치기"
+        onClick={() => setCollapsed(false)}
+        onMouseOver={() => setToggleHover(true)}
+        onMouseOut={() => setToggleHover(false)}
+        style={{
+          ...toggleButtonStyle(toggleHover),
+          position: "fixed",
+          top: 10,
+          left: 10,
+          zIndex: 20,
+        }}
+      >
+        »
+      </button>
+    );
+  }
 
   return (
     <aside
@@ -72,6 +112,19 @@ export function Sidebar() {
         <span style={{ font: "600 14px var(--font-sans)", color: "var(--text-body)" }}>
           내 워크스페이스
         </span>
+        <button
+          aria-label="사이드바 접기"
+          onClick={(e) => {
+            e.stopPropagation(); // 헤더 클릭(홈 이동)과 분리
+            setToggleHover(false);
+            setCollapsed(true);
+          }}
+          onMouseOver={() => setToggleHover(true)}
+          onMouseOut={() => setToggleHover(false)}
+          style={{ ...toggleButtonStyle(toggleHover), marginLeft: "auto" }}
+        >
+          «
+        </button>
       </div>
 
       {/* search */}
