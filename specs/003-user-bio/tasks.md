@@ -69,11 +69,11 @@
 
 ### Tests for User Story 2 (acceptance — 공유 구현 검증) ⚠️
 
-- [ ] T009 [US2] `app/my/page.test.tsx`에 US2 수용 테스트 추가 — (1) 저장된 자기소개가 prefill되어 수정 가능(AC1), (2) 수정 후 저장 → upsert에 수정된 값만 반영 + 성공 토스트(AC2), (3) 별명+자기소개 동시 수정 → **단일** upsert 페이로드에 두 값 모두(AC3·FR-009). US1 구현으로 전달되는 스토리이므로 즉시 통과 가능 — 통과 시 회귀 가드로 유지, 갭 발견 시 해당 실패를 RED로 관찰 후 최소 구현으로 GREEN
+- [X] T009 [US2] `app/my/page.test.tsx`에 US2 수용 테스트 추가 — (1) 저장된 자기소개가 prefill되어 수정 가능(AC1), (2) 수정 후 저장 → upsert에 수정된 값만 반영 + 성공 토스트(AC2), (3) 별명+자기소개 동시 수정 → **단일** upsert 페이로드에 두 값 모두(AC3·FR-009). US1 구현으로 전달되는 스토리이므로 즉시 통과 가능 — 통과 시 회귀 가드로 유지, 갭 발견 시 해당 실패를 RED로 관찰 후 최소 구현으로 GREEN
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] `npm test` 전체 실행 — US2 테스트 포함 전부 green 관찰(갭이 있었으면 수정 포함) 후 커밋
+- [X] T010 [US2] `npm test` 전체 실행 — US2 테스트 포함 전부 green 관찰(갭이 있었으면 수정 포함) 후 커밋
 
 **Checkpoint**: US1·US2 모두 독립 검증 완료
 

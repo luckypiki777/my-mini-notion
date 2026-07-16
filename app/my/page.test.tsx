@@ -154,3 +154,40 @@ describe("MyPage 자기소개 등록과 조회 (US1)", () => {
     expect(h.upsertCalls).toHaveLength(0);
   });
 });
+
+describe("MyPage 자기소개 수정 (US2)", () => {
+  it("저장된 자기소개가 채워져 있고, 수정해 저장하면 수정값이 반영된다", async () => {
+    const user = userEvent.setup();
+    h.profileRow = { name: "아이비", introduction: "옛 소개" };
+    renderMyPage();
+    const area = await findIntroArea();
+    expect(area.value).toBe("옛 소개");
+    await user.clear(area);
+    await user.type(area, "새 소개");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("프로필이 저장되었어요")).toBeInTheDocument();
+    expect(h.upsertCalls).toHaveLength(1);
+    expect(h.upsertCalls[0].introduction).toBe("새 소개");
+    expect(area.value).toBe("새 소개");
+  });
+
+  it("별명과 자기소개를 함께 수정하면 단일 upsert에 두 값이 모두 담긴다", async () => {
+    const user = userEvent.setup();
+    h.profileRow = { name: "아이비", introduction: "옛 소개" };
+    renderMyPage();
+    const area = await findIntroArea();
+    const nick = screen.getByPlaceholderText("별명을 입력하세요");
+    await user.clear(nick);
+    await user.type(nick, "새별명");
+    await user.clear(area);
+    await user.type(area, "새 소개");
+    await user.click(screen.getByRole("button", { name: "저장" }));
+    expect(await screen.findByText("프로필이 저장되었어요")).toBeInTheDocument();
+    expect(h.upsertCalls).toHaveLength(1);
+    expect(h.upsertCalls[0]).toEqual({
+      user_id: "u1",
+      name: "새별명",
+      introduction: "새 소개",
+    });
+  });
+});
