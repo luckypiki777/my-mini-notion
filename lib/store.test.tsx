@@ -78,6 +78,18 @@ describe("StoreProvider 계정 기반 목록 로드 (Foundational)", () => {
   });
 });
 
+describe("자신의 글만 조회 (US2)", () => {
+  it("목록은 RLS 스코프의 repo 결과와 병합·추가·필터 없이 동일하다 (FR-003/006)", async () => {
+    const repo = makeFakePageRepo(samplePages());
+    renderStore({ repo });
+    await waitFor(() => expect(store.hydrated).toBe(true));
+    expect(store.pages).toEqual(samplePages());
+    expect(
+      repo.calls.filter((c) => c.op === "listPages"),
+    ).toHaveLength(1);
+  });
+});
+
 describe("createPage — 계정 저장 (US1)", () => {
   it("repo에 세션 사용자의 글을 만들고 DB가 준 id를 반환하며 목록 선두에 추가한다", async () => {
     const { repo } = renderStore({ repo: makeFakePageRepo(samplePages()) });

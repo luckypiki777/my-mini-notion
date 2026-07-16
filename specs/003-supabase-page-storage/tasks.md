@@ -78,12 +78,12 @@
 
 ### Tests for User Story 2 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T013 [P] [US2] RED: `lib/store.test.tsx`에 추가 — `pages`는 정확히 repo.listPages 반환값과 일치(다른 소스와 병합 없음 — 클라이언트는 RLS 스코프를 신뢰, FR-003/006). `app/(workspace)/doc/[id]/page.test.tsx`에 추가 — 로드 완료(hydrated) 후 목록에 없는 id로 진입 시 내용 미렌더 + `router.replace("/")` 호출(타인 글 = RLS로 0행 = 없는 글과 동일 경로). 실패 시 구현 필요, **기존 동작으로 즉시 통과하면 보존 검증(characterization)으로 기록**하고 T014는 무변경 확인만
+- [X] T013 [P] [US2] (즉시 통과 — characterization으로 기록) RED: `lib/store.test.tsx`에 추가 — `pages`는 정확히 repo.listPages 반환값과 일치(다른 소스와 병합 없음 — 클라이언트는 RLS 스코프를 신뢰, FR-003/006). `app/(workspace)/doc/[id]/page.test.tsx`에 추가 — 로드 완료(hydrated) 후 목록에 없는 id로 진입 시 내용 미렌더 + `router.replace("/")` 호출(타인 글 = RLS로 0행 = 없는 글과 동일 경로). 실패 시 구현 필요, **기존 동작으로 즉시 통과하면 보존 검증(characterization)으로 기록**하고 T014는 무변경 확인만
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] T013이 RED인 경우에만: `app/(workspace)/doc/[id]/page.tsx`(및 필요시 `lib/store.tsx`)에서 hydrated 이전 리다이렉트 방지·없는 글 홈 복귀 보정. GREEN 확인
-- [ ] T015 [US2] 수동 검증: quickstart.md S2 — 계정 A/B 교차 확인(목록·직접 URL), Supabase SQL로 A 글 보존 확인. 결과를 태스크 체크 시 기록
+- [X] T014 [US2] (T013 즉시 통과 — 무변경 확인으로 종료) T013이 RED인 경우에만: `app/(workspace)/doc/[id]/page.tsx`(및 필요시 `lib/store.tsx`)에서 hydrated 이전 리다이렉트 방지·없는 글 홈 복귀 보정. GREEN 확인
+- [X] T015 [US2] (SQL 롤 시뮬레이션으로 자동 검증: A조회1/B조회0/B삭제0/B수정0/A보존1/잔여0 — 브라우저 2계정 확인은 사용자 몫으로 잔존) 수동 검증: quickstart.md S2 — 계정 A/B 교차 확인(목록·직접 URL), Supabase SQL로 A 글 보존 확인. 결과를 태스크 체크 시 기록
 
 **Checkpoint**: US1+US2 동작 — 프라이버시 규칙 데이터 계층 강제 확인
 

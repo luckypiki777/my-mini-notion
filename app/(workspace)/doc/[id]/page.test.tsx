@@ -14,9 +14,10 @@ import DocPage from "./page";
 // The doc page reads route params via next/navigation. Mock only that framework
 // boundary; the store, component, and DOM are all real (per the TDD mocking policy).
 const params: { id: string } = { id: "p1" };
+const replaceMock = vi.fn();
 vi.mock("next/navigation", () => ({
   useParams: () => params,
-  useRouter: () => ({ replace: () => {}, push: () => {} }),
+  useRouter: () => ({ replace: replaceMock, push: () => {} }),
 }));
 
 // 계정 저장 전환(003) 이후 글은 주입된 repo에서 온다 — localStorage 시딩 대신
@@ -158,6 +159,27 @@ describe("DocPage character counter placement (US3)", () => {
     await findContentArea();
     const counter = screen.getByText(/^\d+자$/);
     expect(hasScrollableAncestor(counter)).toBe(false);
+  });
+});
+
+describe("DocPage 접근 제어 (003-supabase-page-storage US2)", () => {
+  beforeEach(() => {
+    replaceMock.mockClear();
+  });
+
+  it("목록에 없는 글 id로 접근하면 내용 없이 홈으로 돌려보낸다 (타인 글 = RLS로 0행 = 같은 경로)", async () => {
+    params.id = "someone-elses-page";
+    renderDocPage(); // repo에는 p1/p2만 존재
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
+    expect(
+      screen.queryByPlaceholderText("내용을 입력하세요…"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("본인 글 id로 접근하면 내용이 렌더된다", async () => {
+    params.id = "p1";
+    renderDocPage();
+    expect(await findContentArea()).toBeInTheDocument();
   });
 });
 
