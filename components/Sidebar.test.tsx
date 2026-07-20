@@ -61,3 +61,17 @@ describe("Sidebar 새 페이지 (003-supabase-page-storage US1)", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("Sidebar 다크모드 토글 (003-dark-mode US1)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  it("renders the theme toggle button", () => {
+    renderSidebar();
+    expect(
+      screen.getByRole("button", { name: "다크모드로 전환" }),
+    ).toBeInTheDocument();
+  });
+});

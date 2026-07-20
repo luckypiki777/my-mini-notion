@@ -102,8 +102,35 @@ _출처: `app/globals.css`, `components/ds/Button.tsx`, `app/(workspace)/page.ts
 | `--accent` | `--nt-blue` | 액센트 |
 | `--accent-hover` | `--nt-blue-hover` | 액센트 hover |
 | `--focus-ring` | `--nt-blue-ring` | 포커스 링 |
+| `--text-selected` | `--nt-blue` | 선택 상태 텍스트 (사이드바 선택 항목 — 다크에서 밝은 파랑으로 분리) |
 
-### 3.3 아바타 팔레트 (별도)
+### 3.3 다크 테마 팔레트 (Dark theme)
+
+`html[data-theme="dark"]`에서 **시맨틱 별칭만** 아래 값으로 오버라이드합니다(원시 `--nt-*` 램프·상태색·
+그림자·모션·타이포는 라이트 정의 그대로). 테마 전환은 003-dark-mode 기능(사이드바 ThemeToggle)이
+`<html data-theme>` 속성으로 제어합니다. 모든 텍스트/배경 조합은 WCAG AA(≥4.5:1) 검증을 마쳤습니다.
+
+| 별칭 | 라이트 | 다크 | 다크 대비(주 배경) |
+| --- | --- | --- | --- |
+| `--text-title` | `#191919` | `#ffffff` | 17.6 (page) |
+| `--text-body` | `#37352f` | `#d4d4d0` | 11.8 (page) |
+| `--text-muted` | `#787774` | `#9f9e9b` | 6.6 (page) |
+| `--text-faint` | `#9b9a97` | `#92918d` | 5.6 (page) · 5.0 (card) |
+| `--text-link` | `#2383e2` | `#529cea` | 6.1 (page) |
+| `--text-selected` | `#2383e2` | `#6cb0f5` | 5.8 (selected) |
+| `--surface-page` | `#ffffff` | `#191919` | — |
+| `--surface-panel` | `#f7f7f5` | `#202020` | — |
+| `--surface-card` | `#ffffff` | `#232323` | — |
+| `--surface-hover` | `#efefef` | `#2c2c2b` | — |
+| `--surface-active` | `#e6e6e4` | `#373736` | — |
+| `--surface-selected` | `#e7f1fb` | `#1c3049` | — |
+| `--border-default` | `#ededec` | `#2f2f2e` | — |
+| `--border-strong` | `#e0e0de` | `#3f3f3d` | — |
+
+> `--accent`·`--accent-hover`·`--focus-ring`·`--text-on-accent`는 두 테마 공통입니다.
+> 진한 배경 위 고정 흰 글자(N 마크·토스트·danger 버튼·아바타)는 두 테마 모두 성립하므로 유지합니다.
+
+### 3.4 아바타 팔레트 (별도)
 
 아바타는 이름 문자열을 해시해 아래 **웜 팔레트 8색** 중 하나를 결정적으로 선택합니다(위 토큰과 별개, `Avatar.tsx` 하드코딩).
 
@@ -228,6 +255,8 @@ _출처: `app/globals.css` (`:root`, `@keyframes`)_
 | `onClick` | `() => void` | — |
 | `style` | `CSSProperties` | `{}` |
 | `title` | `string` | — |
+| `aria-pressed` | `boolean` | — (토글형 버튼의 눌림 상태) |
+| `aria-label` | `string` | — (접근 이름 재정의) |
 
 **Variant**
 
@@ -333,7 +362,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 
 - **이니셜:** 이름을 공백으로 나눠 앞 2단어의 첫 글자를 대문자로. 비어 있으면 `"?"`.
 - **모양:** `circle` → `border-radius: 50%`, `square` → `--radius-sm`.
-- **배경:** `src` 있으면 이미지, 없으면 `color` 또는 이름 해시 팔레트(§3.3).
+- **배경:** `src` 있으면 이미지, 없으면 `color` 또는 이름 해시 팔레트(§3.4).
 - **글자:** `color: #fff`, `font-size: round(size × 0.42)`, `font-weight: semibold`.
 
 **사용 예시**
@@ -371,7 +400,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 | 좌측 패딩 | `8 + depth × 16` (들여쓰기) / 우측 `6` |
 | 모서리 | `--radius-xs` |
 | 배경 | selected `--surface-selected` / hover `--surface-hover` / 기본 transparent |
-| 텍스트색 | selected `--accent` / 기본 `--text-body` |
+| 텍스트색 | selected `--text-selected` / 기본 `--text-body` |
 | 굵기 | selected medium / 기본 regular |
 | 글자 크기 | `--fs-sm` |
 | 아이콘 슬롯 | 폭 `18`, emoji `font-size: 15` |
@@ -395,6 +424,7 @@ leadingIcon 슬롯을 가진 래퍼 + 내부 `<input>` 구조.
 | **Toast** (`components/Toast.tsx`) | 화면 하단 중앙 고정 알림 | `bottom: 28`, 배경 `--nt-ink`, `#fff`, `padding: 10px 18px`, `--radius-md`, `--shadow-sm`, `z: 60`, `mn-toast-in 200ms` |
 | **ConfirmDialog** (`components/ConfirmDialog.tsx`) | 오버레이(`rgba(15,15,15,.35)`, `mn-fade 120ms`) + 카드(폭 340, `#fff`, `--radius-lg`, `--shadow-menu`, `padding: 22`, `mn-pop 150ms`). 제목 700 17px + 본문 14px muted + `취소`(secondary)/`삭제`(danger) | 삭제 확인용 모달 |
 | **CharCounter** (`components/CharCounter.tsx`) | 내용 글자 수 배지 `"N자"`. 편집 페인 우측 하단에 고정(스크롤 영역 밖). 시각 표시 전용 — 자동 낭독(`aria-live`) 미사용. | 텍스트 `--text-faint`, `font-size: --fs-caption`, 배경 `--surface-page`, 테두리 `--border-default`, `--radius-full`, `--shadow-xs`, `padding: 3px 10px`; 배치는 페이지가 `position: absolute; right: 24; bottom: 18; pointer-events: none`로 담당 |
+| **ThemeToggle** (`components/ThemeToggle.tsx`) | 사이드바 푸터(마이페이지 행 위)의 테마 토글. DS Button(ghost·sm·fullWidth) 재사용, 라이트=`🌙 다크모드`/다크=`☀️ 라이트모드` 이모지+라벨. `aria-pressed`(다크=true) + `aria-label`(`다크모드로 전환`/`라이트모드로 전환`). 클릭 시 `lib/theme.ts`의 `applyTheme`으로 `html[data-theme]`(단일 진실)과 localStorage(`mininotion.theme`) 갱신 — 색은 §3.3 다크 팔레트가 CSS로 처리. 표시 상태는 `useSyncExternalStore`로 DOM 속성을 구독해 결정(서버 스냅숏 라이트 → 하이드레이션 안전) | 컨테이너 `padding: 0 4px` (사이드바 버튼 관례) |
 | **CoverImage** (`components/CoverImage.tsx`) | 글 상세 상단 커버 배너(제목 위). 고정 높이(`--cover-h`) 컨테이너에 고양이 사진 `<img>`(장식용 빈 `alt`) + 로딩 중 `.mn-skeleton` 오버레이 + 실패 시 "다시 시도"(Button secondary sm). `refreshKey`(=`${page.id}:${page.updatedAt}`) 변경마다 재조회, `?n=` nonce로 캐시버스팅, 5초 타임아웃 안전망. 이미지 소스: `https://cataas.com/cat/cute`. | `position: relative`, `overflow: hidden`, `object-fit: cover`; loading/loaded/error 어느 상태든 높이 `--cover-h` 고정(레이아웃 시프트 0), `data-status`로 상태 노출 |
 
 _출처: `components/ds/*.tsx`, `components/Sidebar.tsx`, `components/Toast.tsx`, `components/ConfirmDialog.tsx`, `components/CharCounter.tsx`, `components/CoverImage.tsx`_

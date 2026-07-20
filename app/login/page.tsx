@@ -31,7 +31,7 @@ export default function LoginPage() {
         style={{
           width: 340,
           padding: "40px 34px",
-          background: "#fff",
+          background: "var(--surface-card)",
           border: "1px solid var(--border-default)",
           borderRadius: "var(--radius-lg)",
           boxShadow: "var(--shadow-xs)",

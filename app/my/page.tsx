@@ -70,7 +70,7 @@ export default function MyPage() {
         <div
           style={{
             width: 380,
-            background: "#fff",
+            background: "var(--surface-card)",
             border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-lg)",
             boxShadow: "var(--shadow-xs)",
