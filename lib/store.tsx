@@ -157,6 +157,8 @@ export function StoreProvider({
   }, [auth, loadProfile]);
 
   // ---- pages: 세션 사용자의 글 목록 로드 (본인 글 스코프는 RLS가 보장) ----
+  /* eslint-disable react-hooks/set-state-in-effect -- 세션(외부 시스템) 변화에 맞춰
+     목록을 초기화·재로드하는 구독 패턴: 로그아웃 시 동기 리셋이 불가피하다 */
   useEffect(() => {
     if (!userId) {
       setPages([]);
@@ -181,6 +183,7 @@ export function StoreProvider({
       cancelled = true;
     };
   }, [userId, repo, showToast]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const hydrated = authReady && (!authed || pagesLoaded);
 

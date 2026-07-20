@@ -13,6 +13,7 @@ import {
 // doubles are the injected repo/auth/profile seams (constitution I: DI over mocks).
 let store!: ReturnType<typeof useStore>;
 function Capture() {
+  // eslint-disable-next-line react-hooks/globals -- 테스트 전용 캡처 헬퍼: 렌더마다 최신 스토어를 밖으로 노출한다
   store = useStore();
   return null;
 }
