@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Page } from "./types";
+import { normalizeIntro } from "./intro";
 import { supabase } from "./supabase";
 import { pageRepo, type PagePatch, type PageRepo } from "./pageRepo";
 import { profileRepo, type ProfileRepo, type ProfileUser } from "./profileRepo";
@@ -57,7 +58,9 @@ interface Store {
 
   // profile
   setNickname: (value: string) => void;
-  saveProfile: (name: string) => Promise<boolean>;
+  introduction: string;
+  setIntroduction: (value: string) => void;
+  saveProfile: (name: string, introduction: string) => Promise<boolean>;
 
   // sidebar (세션 내 UI 상태 — localStorage 비영속)
   sidebarCollapsed: boolean;
@@ -97,6 +100,7 @@ export function StoreProvider({
   const [email, setEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
+  const [introduction, setIntroductionState] = useState("");
   const [pages, setPages] = useState<Page[]>([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -126,8 +130,9 @@ export function StoreProvider({
       if (loadedProfileFor.current === user.id) return;
       loadedProfileFor.current = user.id;
       try {
-        const name = await profile.loadOrCreateName(user);
-        if (name) setNicknameState(name);
+        const data = await profile.loadOrCreateProfile(user);
+        if (data.name) setNicknameState(data.name);
+        setIntroductionState(data.introduction ?? "");
       } catch {
         loadedProfileFor.current = null;
       }
@@ -280,16 +285,25 @@ export function StoreProvider({
   );
 
   const setNickname = useCallback((value: string) => setNicknameState(value), []);
+  const setIntroduction = useCallback(
+    (value: string) => setIntroductionState(value),
+    [],
+  );
 
   const saveProfile = useCallback(
-    async (name: string) => {
+    async (name: string, intro: string) => {
       if (!userId) return false;
       const trimmed = name.trim();
+      const normalizedIntro = normalizeIntro(intro);
       const ok = await profile
-        .saveName(userId, trimmed || null)
+        .saveProfile(userId, {
+          name: trimmed || null,
+          introduction: normalizedIntro,
+        })
         .catch(() => false);
       if (!ok) return false;
       setNicknameState(trimmed);
+      setIntroductionState(normalizedIntro ?? "");
       return true;
     },
     [userId, profile],
@@ -318,6 +332,8 @@ export function StoreProvider({
     updatePage,
     deletePage,
     setNickname,
+    introduction,
+    setIntroduction,
     saveProfile,
     sidebarCollapsed,
     toggleSidebar,

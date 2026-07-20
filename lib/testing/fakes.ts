@@ -234,19 +234,26 @@ export function makeFakeAuth(initialSession: FakeSession | null) {
 }
 
 // ---------------------------------------------------------------------------
-// Fake profile repo (nickname source — real one reads/writes public.profile)
+// Fake profile repo (nickname/introduction source — real one reads/writes
+// public.profile)
 // ---------------------------------------------------------------------------
 
-export function makeFakeProfileRepo(name: string | null = "테스터") {
+export function makeFakeProfileRepo(
+  name: string | null = "테스터",
+  introduction: string | null = null,
+) {
   const calls: FakeCall[] = [];
   return {
     calls,
-    async loadOrCreateName(user: typeof testUser): Promise<string | null> {
-      calls.push({ op: "loadOrCreateName", args: [user] });
-      return name;
+    async loadOrCreateProfile(user: typeof testUser) {
+      calls.push({ op: "loadOrCreateProfile", args: [user] });
+      return { name, introduction };
     },
-    async saveName(userId: string, value: string | null): Promise<boolean> {
-      calls.push({ op: "saveName", args: [userId, value] });
+    async saveProfile(
+      userId: string,
+      data: { name: string | null; introduction: string | null },
+    ): Promise<boolean> {
+      calls.push({ op: "saveProfile", args: [userId, data] });
       return true;
     },
   };

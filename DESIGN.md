@@ -433,7 +433,7 @@ _출처: `components/ds/*.tsx`, `components/Sidebar.tsx`, `components/Toast.tsx`
 
 ## 7. 페이지 레벨 패턴 (Page Patterns)
 
-`globals.css`에 정의된 `.mn-*` 클래스 6종 — 에디터·입력 등 페이지 전용 스타일입니다.
+`globals.css`에 정의된 `.mn-*` 클래스 8종 — 에디터·입력 등 페이지 전용 스타일입니다.
 
 | 클래스 | 쓰임 | 핵심 스타일 |
 | --- | --- | --- |
@@ -441,6 +441,7 @@ _출처: `components/ds/*.tsx`, `components/Sidebar.tsx`, `components/Toast.tsx`
 | `.mn-body-in` | 문서 본문 에디터 (textarea) | `font: 400 15px/1.7`, `--text-body`, `min-height: 300px`, `resize: none`, 테두리 없음 |
 | `.mn-slash` | 홈의 `/page` 슬래시 입력 | `padding: 10px 13px`, 테두리 `--border-strong`, `--radius-sm`, `font: 400 15px`; **focus** 시 테두리 `--accent` + `0 0 0 3px --focus-ring` |
 | `.mn-nick` | 마이 페이지 별명 입력 | `padding: 9px 12px`, 테두리 `--border-strong`, `--radius-sm`, `font: 400 15px`; focus 처리는 `.mn-slash`와 동일 |
+| `.mn-intro` | 마이 페이지 자기소개 입력 (textarea) | `padding: 9px 12px`, 테두리 `--border-strong`, `--radius-sm`, `font: 400 15px/1.6`, `min-height: 96px`, `resize: vertical`; focus 처리는 `.mn-slash`와 동일 |
 | `.mn-recent` | 홈의 최근 글 카드 (button) | 테두리 `--border-default`, `--radius-md`, `#fff`, `padding: 14px`; **hover** 시 테두리 `--border-strong` + `--shadow-xs` |
 | `.mn-eyebrow` | 섹션 소제목 라벨 | `font: 600 12px`, `letter-spacing: 0.06em`, `text-transform: uppercase`, `--text-faint` |
 | `.mn-skeleton` | 로딩 자리표시자 (커버 이미지 로딩 중) | `background: --surface-hover`, `animation: mn-skeleton --dur-slow --ease-standard infinite`; `prefers-reduced-motion: reduce`에서 애니메이션 없음 |
@@ -465,7 +466,7 @@ _출처: `app/globals.css` (`.mn-*`), `app/(workspace)/page.tsx`, `app/(workspac
 | **로그인** | `app/login/page.tsx` | `--surface-panel` 바탕 중앙에 카드(폭 340, `padding: 40px 34px`, `--radius-lg`, `--shadow-xs`, `mn-pop 200ms`). N 마크 56×56(radius 12) + `미니 노션` 700 26px + 설명 + `구글로 계속하기`(secondary lg fullWidth). |
 | **워크스페이스 홈** | `app/(workspace)/page.tsx` | 본문 `maxWidth: 720`, `padding: 56px 40px`. 인사말 `좋은 오후예요, {nickname} 👋`(700 30px) + `.mn-slash` 슬래시 입력 + `만들기`(primary) + `최근 글` 2열 그리드(`.mn-recent` 카드) 또는 빈 상태(점선 테두리). |
 | **글 상세** | `app/(workspace)/doc/[id]/page.tsx` | 상단 브레드크럼 바(`내 글 / {제목}` + 자동 저장 상태 `저장 중…`(`--text-muted`)/`저장됨 ✓`(`--nt-green`) + `🗑 삭제`(danger sm)). 메타 라벨은 `만든 날짜 ·`(수정 시각 컬럼이 없어 생성 시각 표기). 스크롤 영역 최상단에 **커버 배너**(CoverImage, 풀블리드 고정 높이 `--cover-h`)가 제목 위에 놓인다(§6.5). 에디터 `maxWidth: 720`, `padding: 44px 40px 80px`: 아이콘 46px → `.mn-title-in` → 메타 → 구분선 → `.mn-body-in`. 편집 페인 루트(`position: relative`) 우측 하단에 **글자 수 카운터**(CharCounter 배지)를 스크롤 영역 밖에 절대 배치해 본문 스크롤과 무관하게 항상 표시(§6.5). |
-| **마이 페이지** | `app/my/page.tsx` | `--surface-panel` 바탕. `← 업무로 돌아가기`(ghost) + 카드(폭 380, `--radius-lg`, `--shadow-xs`, `padding: 28`): Avatar 64 + `이미지 변경` + `.mn-nick` 별명 + 이메일(읽기전용) + `저장`(primary) + `로그아웃`(ghost). |
+| **마이 페이지** | `app/my/page.tsx` | `--surface-panel` 바탕. `← 업무로 돌아가기`(ghost) + 카드(폭 380, `--radius-lg`, `--shadow-xs`, `padding: 28`): Avatar 64 + `이미지 변경` + `.mn-nick` 별명 + `.mn-intro` 자기소개(여러 줄, 우측 하단 `N/500` 카운터 — `--text-faint`·`--fs-caption`) + 이메일(읽기전용) + `저장`(primary, 별명·자기소개 통합 저장) + `로그아웃`(ghost). |
 
 ### 8.3 레퍼런스 시안 의도 (`03-reference-design.png`)
 
