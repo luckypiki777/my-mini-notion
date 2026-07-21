@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StoreProvider } from "@/lib/store";
@@ -9,9 +9,16 @@ import MyPage from "./page";
 // (스토어·컴포넌트·DOM은 전부 실제 — TDD 모킹 정책). 대체 클라이언트는 실제 응답
 // 형태({ data, error }, select된 컬럼만 반환)를 그대로 따른다.
 const h = vi.hoisted(() => ({
-  profileRow: null as { name: string | null; introduction: string | null } | null,
+  profileRow: null as {
+    name: string | null;
+    introduction: string | null;
+    image_path?: string | null;
+  } | null,
   upsertError: null as { message: string } | null,
   upsertCalls: [] as Array<Record<string, unknown>>,
+  uploadError: null as { message: string } | null,
+  uploadCalls: [] as Array<{ bucket: string; path: string }>,
+  removeCalls: [] as string[][],
 }));
 
 vi.mock("next/navigation", () => ({
@@ -59,6 +66,20 @@ vi.mock("@/lib/supabase", () => {
           });
         },
       }),
+      storage: {
+        from: (bucket: string) => ({
+          upload: async (path: string, _file: unknown, _opts?: unknown) => {
+            h.uploadCalls.push({ bucket, path });
+            return h.uploadError
+              ? { data: null, error: h.uploadError }
+              : { data: { path }, error: null };
+          },
+          remove: async (paths: string[]) => {
+            h.removeCalls.push(paths);
+            return { data: [], error: null };
+          },
+        }),
+      },
     },
   };
 });
@@ -79,11 +100,25 @@ function findIntroArea() {
   );
 }
 
+// 프로필 이미지 공개 URL 앞부분 — 테스트는 가짜 값을 stub해 합성 규칙만 검증한다
+// (실서비스 값은 .env.local의 NEXT_PUBLIC_PROFILE_IMAGE_BASE_URL)
+const IMG_BASE =
+  process.env.TEST_PROFILE_IMAGE_BASE_URL ??
+  "https://img-base.test/profile-image";
+
 beforeEach(() => {
   h.profileRow = { name: "아이비", introduction: null };
   h.upsertError = null;
   h.upsertCalls = [];
+  h.uploadError = null;
+  h.uploadCalls = [];
+  h.removeCalls = [];
+  vi.stubEnv("NEXT_PUBLIC_PROFILE_IMAGE_BASE_URL", IMG_BASE);
   localStorage.clear();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("MyPage 자기소개 등록과 조회 (US1)", () => {
@@ -222,6 +257,91 @@ describe("MyPage 자기소개 비우기 (US3)", () => {
     expect(h.upsertCalls).toHaveLength(1);
     expect(h.upsertCalls[0].introduction).toBeNull();
     expect(area.value).toBe("");
+  });
+});
+
+describe("MyPage 프로필 이미지 업로드", () => {
+  it("저장된 image_path가 있으면 아바타가 앞부분(env)+뒷부분(image_path) URL로 보인다", async () => {
+    h.profileRow = { name: "아이비", introduction: null, image_path: "old.png" };
+    renderMyPage();
+    await findIntroArea();
+    expect(screen.getByRole("img", { name: "아이비" })).toHaveAttribute(
+      "src",
+      `${IMG_BASE}/old.png`,
+    );
+  });
+
+  it("이미지를 선택하면 uuid 파일명으로 버킷에 올리고 image_path를 저장한 뒤 아바타에 반영한다", async () => {
+    const user = userEvent.setup();
+    renderMyPage();
+    await findIntroArea();
+    await user.upload(
+      screen.getByLabelText("프로필 이미지 파일"),
+      new File(["img"], "me.png", { type: "image/png" }),
+    );
+    expect(
+      await screen.findByText("프로필 이미지가 변경되었어요"),
+    ).toBeInTheDocument();
+    expect(h.uploadCalls).toHaveLength(1);
+    expect(h.uploadCalls[0].bucket).toBe("profile-image");
+    expect(h.uploadCalls[0].path).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.png$/,
+    );
+    expect(h.upsertCalls).toHaveLength(1);
+    expect(h.upsertCalls[0]).toEqual({
+      user_id: "u1",
+      image_path: h.uploadCalls[0].path,
+    });
+    expect(screen.getByRole("img", { name: "아이비" })).toHaveAttribute(
+      "src",
+      `${IMG_BASE}/${h.uploadCalls[0].path}`,
+    );
+  });
+
+  it("이미지를 교체하면 이전 파일을 버킷에서 정리한다", async () => {
+    const user = userEvent.setup();
+    h.profileRow = { name: "아이비", introduction: null, image_path: "old.png" };
+    renderMyPage();
+    await findIntroArea();
+    await user.upload(
+      screen.getByLabelText("프로필 이미지 파일"),
+      new File(["img"], "me.jpg", { type: "image/jpeg" }),
+    );
+    expect(
+      await screen.findByText("프로필 이미지가 변경되었어요"),
+    ).toBeInTheDocument();
+    expect(h.uploadCalls[0].path).toMatch(/\.jpg$/);
+    expect(h.removeCalls).toEqual([["old.png"]]);
+  });
+
+  it("이미지가 아닌 파일은 안내 토스트만 뜨고 업로드하지 않는다", async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    renderMyPage();
+    await findIntroArea();
+    await user.upload(
+      screen.getByLabelText("프로필 이미지 파일"),
+      new File(["x"], "doc.pdf", { type: "application/pdf" }),
+    );
+    expect(
+      await screen.findByText("JPG·PNG·WebP·GIF 이미지만 올릴 수 있어요"),
+    ).toBeInTheDocument();
+    expect(h.uploadCalls).toHaveLength(0);
+    expect(h.upsertCalls).toHaveLength(0);
+  });
+
+  it("업로드가 실패하면 실패 토스트가 뜨고 image_path 저장은 시도하지 않는다", async () => {
+    const user = userEvent.setup();
+    h.uploadError = { message: "storage down" };
+    renderMyPage();
+    await findIntroArea();
+    await user.upload(
+      screen.getByLabelText("프로필 이미지 파일"),
+      new File(["img"], "me.png", { type: "image/png" }),
+    );
+    expect(
+      await screen.findByText("이미지 업로드에 실패했어요. 다시 시도해 주세요"),
+    ).toBeInTheDocument();
+    expect(h.upsertCalls).toHaveLength(0);
   });
 });
 

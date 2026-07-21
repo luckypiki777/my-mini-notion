@@ -241,13 +241,15 @@ export function makeFakeAuth(initialSession: FakeSession | null) {
 export function makeFakeProfileRepo(
   name: string | null = "테스터",
   introduction: string | null = null,
+  imagePath: string | null = null,
 ) {
   const calls: FakeCall[] = [];
+  let uploadSeq = 0;
   return {
     calls,
     async loadOrCreateProfile(user: typeof testUser) {
       calls.push({ op: "loadOrCreateProfile", args: [user] });
-      return { name, introduction };
+      return { name, introduction, imagePath };
     },
     async saveProfile(
       userId: string,
@@ -255,6 +257,15 @@ export function makeFakeProfileRepo(
     ): Promise<boolean> {
       calls.push({ op: "saveProfile", args: [userId, data] });
       return true;
+    },
+    async saveProfileImage(
+      userId: string,
+      file: File,
+      previousPath: string | null,
+    ): Promise<string> {
+      calls.push({ op: "saveProfileImage", args: [userId, file, previousPath] });
+      uploadSeq += 1;
+      return `uploaded-${uploadSeq}.png`;
     },
   };
 }

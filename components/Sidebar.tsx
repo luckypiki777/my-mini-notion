@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { buildProfileImageUrl } from "@/lib/profileImage";
 import { Input } from "./ds/Input";
 import { Button } from "./ds/Button";
 import { SidebarItem } from "./ds/SidebarItem";
@@ -27,8 +28,14 @@ const toggleButtonStyle = (hover: boolean): React.CSSProperties => ({
 });
 
 export function Sidebar() {
-  const { pages, nickname, createPage, sidebarCollapsed, toggleSidebar } =
-    useStore();
+  const {
+    pages,
+    nickname,
+    imagePath,
+    createPage,
+    sidebarCollapsed,
+    toggleSidebar,
+  } = useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState("");
@@ -211,7 +218,7 @@ export function Sidebar() {
             background: userHover ? "var(--surface-hover)" : "transparent",
           }}
         >
-          <Avatar name={nickname} size={24} />
+          <Avatar name={nickname} src={buildProfileImageUrl(imagePath)} size={24} />
           <span
             style={{
               fontSize: 13,

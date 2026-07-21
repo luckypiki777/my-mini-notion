@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { countChars } from "@/lib/count";
 import { clampIntro, INTRO_MAX_LENGTH } from "@/lib/intro";
+import {
+  buildProfileImageUrl,
+  profileImageError,
+  PROFILE_IMAGE_ACCEPT,
+} from "@/lib/profileImage";
 import { Button } from "@/components/ds/Button";
 import { Avatar } from "@/components/ds/Avatar";
 
@@ -18,11 +23,15 @@ export default function MyPage() {
     introduction,
     setIntroduction,
     saveProfile,
+    imagePath,
+    updateProfileImage,
     showToast,
     logout,
   } = useStore();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (hydrated && !authed) router.replace("/login");
@@ -40,7 +49,25 @@ export default function MyPage() {
     setSaving(false);
     showToast(ok ? "프로필이 저장되었어요" : "저장에 실패했어요. 다시 시도해 주세요");
   };
-  const changeAvatar = () => showToast("데모에서는 이미지 업로드가 준비 중이에요");
+  const changeAvatar = () => fileRef.current?.click();
+  const onPickImage = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // 같은 파일을 다시 선택해도 change가 뜨도록 초기화
+    if (!file) return;
+    const problem = profileImageError(file);
+    if (problem) {
+      showToast(problem);
+      return;
+    }
+    setUploading(true);
+    const ok = await updateProfileImage(file);
+    setUploading(false);
+    showToast(
+      ok
+        ? "프로필 이미지가 변경되었어요"
+        : "이미지 업로드에 실패했어요. 다시 시도해 주세요",
+    );
+  };
   const onLogout = () => {
     logout();
     router.replace("/login");
@@ -95,9 +122,26 @@ export default function MyPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <Avatar name={nickname} size={64} />
-            <Button variant="secondary" size="sm" onClick={changeAvatar}>
-              📷 이미지 변경
+            <Avatar
+              name={nickname}
+              src={buildProfileImageUrl(imagePath)}
+              size={64}
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept={PROFILE_IMAGE_ACCEPT}
+              aria-label="프로필 이미지 파일"
+              onChange={(e) => void onPickImage(e)}
+              style={{ display: "none" }}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={uploading}
+              onClick={changeAvatar}
+            >
+              {uploading ? "업로드 중…" : "📷 이미지 변경"}
             </Button>
           </div>
 

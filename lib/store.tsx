@@ -61,6 +61,9 @@ interface Store {
   introduction: string;
   setIntroduction: (value: string) => void;
   saveProfile: (name: string, introduction: string) => Promise<boolean>;
+  /** 프로필 이미지 공개 URL 뒷부분(profile.image_path) — 없으면 null */
+  imagePath: string | null;
+  updateProfileImage: (file: File) => Promise<boolean>;
 
   // sidebar (세션 내 UI 상태 — localStorage 비영속)
   sidebarCollapsed: boolean;
@@ -101,6 +104,7 @@ export function StoreProvider({
   const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNicknameState] = useState(DEFAULT_NICKNAME);
   const [introduction, setIntroductionState] = useState("");
+  const [imagePath, setImagePathState] = useState<string | null>(null);
   const [pages, setPages] = useState<Page[]>([]);
   const [pagesLoaded, setPagesLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -133,6 +137,7 @@ export function StoreProvider({
         const data = await profile.loadOrCreateProfile(user);
         if (data.name) setNicknameState(data.name);
         setIntroductionState(data.introduction ?? "");
+        setImagePathState(data.imagePath ?? null);
       } catch {
         loadedProfileFor.current = null;
       }
@@ -309,6 +314,20 @@ export function StoreProvider({
     [userId, profile],
   );
 
+  const updateProfileImage = useCallback(
+    async (file: File) => {
+      if (!userId) return false;
+      try {
+        const path = await profile.saveProfileImage(userId, file, imagePath);
+        setImagePathState(path);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [userId, profile, imagePath],
+  );
+
   const toggleSidebar = useCallback(
     () => setSidebarCollapsed((prev) => !prev),
     [],
@@ -335,6 +354,8 @@ export function StoreProvider({
     introduction,
     setIntroduction,
     saveProfile,
+    imagePath,
+    updateProfileImage,
     sidebarCollapsed,
     toggleSidebar,
     toast,

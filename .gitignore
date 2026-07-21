@@ -31,5 +31,8 @@ next-env.d.ts
 # claude code personal settings
 .claude/settings.local.json
 
+# claude code worktrees (local scaffolding, not committed)
+.claude/worktrees/
+
 # vercel
 .vercel
