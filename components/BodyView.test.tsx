@@ -46,3 +46,32 @@ describe("BodyView 체크박스 (US1)", () => {
     expect(onToggle.mock.calls).toEqual([[0], [1]]);
   });
 });
+
+describe("BodyView 구조화 보기 (US2)", () => {
+  it("'#'를 level 1 제목으로 렌더한다", () => {
+    render(<BodyView content="# 큰 제목" onToggle={() => {}} />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "큰 제목" }),
+    ).toBeInTheDocument();
+  });
+
+  it("'##'를 level 2 제목으로 렌더한다", () => {
+    render(<BodyView content="## 작은 제목" onToggle={() => {}} />);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "작은 제목" }),
+    ).toBeInTheDocument();
+  });
+
+  it("'- 항목'을 불릿 마커와 함께 렌더한다", () => {
+    render(<BodyView content="- 항목" onToggle={() => {}} />);
+    expect(screen.getByText("항목")).toBeInTheDocument();
+    expect(screen.getByText("•")).toBeInTheDocument();
+  });
+
+  it("평문은 제목·불릿이 아닌 문단으로 렌더한다", () => {
+    render(<BodyView content="평문 문장" onToggle={() => {}} />);
+    expect(screen.getByText("평문 문장")).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    expect(screen.queryByText("•")).not.toBeInTheDocument();
+  });
+});

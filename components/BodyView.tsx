@@ -91,7 +91,43 @@ export function BodyView({ content, onToggle }: BodyViewProps) {
         if (block.kind === "blank") {
           return <div key={block.line} style={{ height: 10 }} />;
         }
-        // heading·bullet·paragraph: US2에서 서식을 세분화. 지금은 문단 텍스트로.
+        if (block.kind === "heading") {
+          return (
+            <div
+              key={block.line}
+              role="heading"
+              aria-level={block.level}
+              style={{
+                fontSize:
+                  block.level === 1 ? "var(--fs-h2)" : "var(--fs-h3)",
+                fontWeight: 600,
+                lineHeight: 1.3,
+                color: "var(--text-title)",
+                fontFamily: "var(--font-sans)",
+                margin: "6px 0 2px",
+              }}
+            >
+              {block.text}
+            </div>
+          );
+        }
+        if (block.kind === "bullet") {
+          return (
+            <div
+              key={block.line}
+              style={{ display: "flex", gap: 8, alignItems: "baseline" }}
+            >
+              <span
+                aria-hidden
+                style={{ flex: "none", color: "var(--text-faint)" }}
+              >
+                •
+              </span>
+              <span style={bodyText}>{block.text}</span>
+            </div>
+          );
+        }
+        // paragraph
         return (
           <div key={block.line} style={bodyText}>
             {block.text}

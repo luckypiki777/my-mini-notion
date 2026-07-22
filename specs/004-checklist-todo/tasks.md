@@ -82,11 +82,11 @@ repo의 `updatePage`가 토글된 본문으로 호출되며 재렌더 시 완료
 
 ### Tests for User Story 2 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T012 [P] [US2] `components/BodyView.test.tsx`에 실패하는 테스트 추가(RED) — body-view-ui.md 시나리오 4: level1(`#`)과 level2(`##`) 헤딩이 서로 다른 크기/역할로, `- 항목`이 불릿으로, 평문이 문단으로 렌더된다(빈 줄은 여백).
+- [X] T012 [P] [US2] `components/BodyView.test.tsx`에 실패하는 테스트 추가(RED) — body-view-ui.md 시나리오 4: level1(`#`)과 level2(`##`) 헤딩이 서로 다른 크기/역할로, `- 항목`이 불릿으로, 평문이 문단으로 렌더된다(빈 줄은 여백).
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] `components/BodyView.tsx` 확장 — 헤딩(level1 `--fs-h2` / level2 `--fs-h3`, `--text-title`), 불릿(마커 + `--text-body`), 문단(15px/1.7 `--text-body`), 빈 줄(수직 여백) 렌더. 기존 토큰만 사용. → T012 GREEN.
+- [X] T013 [US2] `components/BodyView.tsx` 확장 — 헤딩(level1 `--fs-h2` / level2 `--fs-h3`, `--text-title`), 불릿(마커 + `--text-body`), 문단(15px/1.7 `--text-body`), 빈 줄(수직 여백) 렌더. 기존 토큰만 사용. → T012 GREEN.
 
 **Checkpoint**: US1 + US2 모두 독립 동작(체크 + 구조화 보기).
 
