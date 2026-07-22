@@ -115,9 +115,9 @@ repo의 `updatePage`가 토글된 본문으로 호출되며 재렌더 시 완료
 
 **Purpose**: 문서화·검증 등 스토리 공통 마무리.
 
-- [ ] T016 [P] `DESIGN.md` §6.5(합성 컴포넌트)에 `BodyView`(보기 모드 렌더러)와 글 상세 액션 바의 "보기/편집" 토글을 문서화한다 — UI 구현과 **같은 커밋**에 포함(헌법 II). 신규 토큰이 없으므로 `globals.css`/토큰 표 변경은 없다.
-- [ ] T017 로컬 앱 검증: `npm run dev`로 quickstart.md 시나리오(빈 글 편집 시작 → 문법 입력 → 보기 전환 렌더 → 체크박스 토글·저장·새로고침 유지 → 저장 글 보기 시작 → 평문 호환 → 카운터)를 육안 확인한다.
-- [ ] T018 완료 게이트: `npm test`·`npm run lint`·`npm run build`가 모두 green(pristine)임을 관찰한다(헌법 V).
+- [X] T016 [P] `DESIGN.md` §6.5(합성 컴포넌트)에 `BodyView`(보기 모드 렌더러)와 글 상세 액션 바의 "보기/편집" 토글을 문서화한다 — UI 구현과 **같은 커밋**에 포함(헌법 II). 신규 토큰이 없으므로 `globals.css`/토큰 표 변경은 없다.
+- [X] T017 로컬 앱 검증: `npm run dev`로 quickstart.md 시나리오(빈 글 편집 시작 → 문법 입력 → 보기 전환 렌더 → 체크박스 토글·저장·새로고침 유지 → 저장 글 보기 시작 → 평문 호환 → 카운터)를 육안 확인한다.
+- [X] T018 완료 게이트: `npm test`·`npm run lint`·`npm run build`가 모두 green(pristine)임을 관찰한다(헌법 V).
 
 ---
 
