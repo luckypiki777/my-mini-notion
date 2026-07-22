@@ -101,11 +101,11 @@ repo의 `updatePage`가 토글된 본문으로 호출되며 재렌더 시 완료
 
 ### Tests for User Story 3 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T014 [P] [US3] `app/(workspace)/doc/[id]/page.test.tsx`에 실패하는 테스트 추가(RED): 본문이 빈 글은 **편집 모드**로 시작(textarea 존재), 토글 버튼이 보기↔편집을 전환하고 `aria-pressed`가 갱신되며, 편집 모드에서 체크박스 문법을 입력한 뒤 보기로 전환하면 렌더 결과에 반영된다(입력→자동 저장 동작 유지).
+- [X] T014 [P] [US3] `app/(workspace)/doc/[id]/page.test.tsx`에 실패하는 테스트 추가(RED): 본문이 빈 글은 **편집 모드**로 시작(textarea 존재), 토글 버튼이 보기↔편집을 전환하고 `aria-pressed`가 갱신되며, 편집 모드에서 체크박스 문법을 입력한 뒤 보기로 전환하면 렌더 결과에 반영된다(입력→자동 저장 동작 유지).
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] `app/(workspace)/doc/[id]/page.tsx`가 T014를 만족하도록 마무리 — 빈→편집 기본 분기(T009 로직)·토글 버튼 상태(T010)를 검증/보강하고, 편집↔보기 왕복 반영과 입력 자동 저장이 함께 성립함을 GREEN으로 확인한다.
+- [X] T015 [US3] `app/(workspace)/doc/[id]/page.tsx`가 T014를 만족하도록 마무리 — 빈→편집 기본 분기(T009 로직)·토글 버튼 상태(T010)를 검증/보강하고, 편집↔보기 왕복 반영과 입력 자동 저장이 함께 성립함을 GREEN으로 확인한다.
 
 **Checkpoint**: 세 스토리 모두 독립적으로 동작.
 

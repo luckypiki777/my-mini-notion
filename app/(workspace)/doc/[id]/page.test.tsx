@@ -326,3 +326,53 @@ describe("DocPage 체크리스트 보기·토글 (US1)", () => {
     }
   });
 });
+
+// 004-checklist-todo US3 — 보기↔편집 전환
+function emptyPages(): Page[] {
+  return [{ id: "empty1", icon: "📄", title: "빈 글", content: "", updatedAt: 0 }];
+}
+
+describe("DocPage 보기↔편집 전환 (US3)", () => {
+  it("본문이 빈 글은 편집 모드로 시작한다 (FR-014)", async () => {
+    params.id = "empty1";
+    renderDocPage(makeDocHarness(emptyPages()));
+    expect(
+      await screen.findByPlaceholderText("내용을 입력하세요…"),
+    ).toBeInTheDocument();
+  });
+
+  it("토글 버튼이 보기↔편집을 전환하고 aria-pressed를 갱신한다 (FR-001)", async () => {
+    params.id = "cb1";
+    const user = userEvent.setup();
+    renderDocPage(makeDocHarness(cbPages()));
+    const toEdit = await screen.findByRole("button", { name: "편집 모드로 전환" });
+    expect(toEdit).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(toEdit);
+    expect(
+      screen.getByPlaceholderText("내용을 입력하세요…"),
+    ).toBeInTheDocument();
+    const toView = screen.getByRole("button", { name: "보기 모드로 전환" });
+    expect(toView).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(toView);
+    expect(
+      screen.queryByPlaceholderText("내용을 입력하세요…"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "할 일" })).toBeInTheDocument();
+  });
+
+  it("편집 모드 입력이 보기 모드에 반영된다", async () => {
+    params.id = "empty1";
+    const user = userEvent.setup();
+    renderDocPage(makeDocHarness(emptyPages()));
+    const area = await screen.findByPlaceholderText("내용을 입력하세요…");
+    await user.click(area);
+    await user.paste("- [x] 완료");
+    await user.click(screen.getByRole("button", { name: "보기 모드로 전환" }));
+    expect(screen.getByRole("checkbox", { name: "완료" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+});
