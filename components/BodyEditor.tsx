@@ -38,6 +38,9 @@ export function BodyEditor({ content, onChange }: BodyEditorProps) {
   // 구조 변경(줄 추가·삭제·`--` 전환) 후 포커스를 옮길 줄 인덱스.
   const focusLine = useRef<number | null>(null);
   const inputs = useRef<Map<number, HTMLInputElement>>(new Map());
+  // 한글 등 IME 조합 중 여부 — 조합 중 Enter/Backspace는 무시해야 마지막 글자가
+  // 다음 줄로 중복 입력되지 않는다.
+  const composing = useRef(false);
 
   useEffect(() => {
     if (focusLine.current === null) return;
@@ -91,6 +94,8 @@ export function BodyEditor({ content, onChange }: BodyEditorProps) {
     isCheckbox: boolean,
     value: string,
   ) => {
+    // IME 조합 중이면 Enter/Backspace를 처리하지 않는다(조합 확정만 되게).
+    if (composing.current || e.nativeEvent.isComposing) return;
     const el = e.currentTarget;
     if (e.key === "Enter") {
       e.preventDefault();
@@ -163,6 +168,8 @@ export function BodyEditor({ content, onChange }: BodyEditorProps) {
                 value={b.text}
                 onChange={(e) => handleLabelChange(i, e.target.value, b.checked)}
                 onKeyDown={(e) => onKeyDown(e, i, true, b.text)}
+                onCompositionStart={() => (composing.current = true)}
+                onCompositionEnd={() => (composing.current = false)}
                 style={{
                   ...inputBase,
                   color: b.checked ? "var(--text-faint)" : "var(--text-body)",
@@ -191,6 +198,8 @@ export function BodyEditor({ content, onChange }: BodyEditorProps) {
             placeholder={isEmpty ? HINT : ""}
             onChange={(e) => handlePlainChange(i, e.target.value)}
             onKeyDown={(e) => onKeyDown(e, i, false, lines[i])}
+            onCompositionStart={() => (composing.current = true)}
+            onCompositionEnd={() => (composing.current = false)}
             style={{ ...inputBase, ...headingStyle }}
           />
         );

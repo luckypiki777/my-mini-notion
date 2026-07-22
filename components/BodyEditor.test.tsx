@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BodyEditor } from "./BodyEditor";
 
@@ -75,5 +75,26 @@ describe("BodyEditor 줄 추가", () => {
     screen.getByDisplayValue("우유").focus();
     await user.keyboard("{Enter}");
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+  });
+});
+
+describe("BodyEditor 한글 IME 조합", () => {
+  it("조합 중 Enter는 줄을 추가하지 않는다 (마지막 글자 다음 줄 중복 방지)", () => {
+    const onChange = vi.fn();
+    render(<BodyEditor content="- [ ] 우유" onChange={onChange} />);
+    const label = screen.getByDisplayValue("우유");
+    fireEvent.compositionStart(label);
+    fireEvent.keyDown(label, { key: "Enter" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("조합이 끝난 뒤 Enter는 정상적으로 줄을 추가한다", () => {
+    const onChange = vi.fn();
+    render(<BodyEditor content="- [ ] 우유" onChange={onChange} />);
+    const label = screen.getByDisplayValue("우유");
+    fireEvent.compositionStart(label);
+    fireEvent.compositionEnd(label);
+    fireEvent.keyDown(label, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("- [ ] 우유\n- [ ] ");
   });
 });
