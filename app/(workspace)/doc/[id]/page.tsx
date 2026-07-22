@@ -145,6 +145,16 @@ export default function DocPage() {
             }}
           >
             <div className="mn-eyebrow">내용</div>
+            {/* 항상 보이는 사용법 안내 (빈 본문 placeholder와 별개) */}
+            <div
+              style={{
+                fontSize: "var(--fs-caption)",
+                color: "var(--text-faint)",
+                marginTop: -2,
+              }}
+            >
+              💡 줄 맨 앞에 -- 를 입력하면 체크박스가 생겨요
+            </div>
             <BodyEditor
               content={page.content}
               onChange={(c) => updatePage(page.id, { content: c })}

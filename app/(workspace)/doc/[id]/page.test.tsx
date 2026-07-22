@@ -341,4 +341,11 @@ describe("DocPage 빈 본문 안내 (004)", () => {
       await screen.findByPlaceholderText("체크박스를 만들려면 -- 를 눌러주세요"),
     ).toBeInTheDocument();
   });
+
+  it("본문에 내용이 있어도 상단에 체크리스트 생성 안내를 항상 보여준다", async () => {
+    params.id = "p1"; // content "hello" (비어 있지 않음)
+    renderDocPage();
+    await findBodyInput();
+    expect(screen.getByText(/줄 맨 앞에 .*체크박스/)).toBeInTheDocument();
+  });
 });
