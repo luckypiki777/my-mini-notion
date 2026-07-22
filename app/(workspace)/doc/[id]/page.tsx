@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ds/Button";
 import { CharCounter } from "@/components/CharCounter";
 import { CoverImage } from "@/components/CoverImage";
-import { BodyView } from "@/components/BodyView";
+import { BodyEditor } from "@/components/BodyEditor";
 import { countChars } from "@/lib/count";
-import { toggleTaskLine } from "@/lib/markdown";
 import { relTime } from "@/lib/time";
 
 export default function DocPage() {
@@ -24,21 +23,9 @@ export default function DocPage() {
     if (!page) router.replace("/");
   }, [page, router]);
 
-  // 본문 표시 모드. 문서를 처음 열 때(또는 다른 문서로 바뀔 때) 기본을 정한다(FR-014):
-  // 본문이 비어 있으면 편집, 아니면 보기. 같은 문서의 내용 변경으로는 재설정하지 않는다
-  // (렌더 중 상태 조정 — prop 변화에 따른 상태 리셋의 표준 패턴).
-  const [mode, setMode] = useState<"view" | "edit">("view");
-  const [modeInitedFor, setModeInitedFor] = useState<string | null>(null);
-  if (page && modeInitedFor !== page.id) {
-    setModeInitedFor(page.id);
-    setMode(page.content.trim() === "" ? "edit" : "view");
-  }
-
   if (!page) return null;
 
   const count = countChars(page.content);
-  const toggleTask = (line: number) =>
-    updatePage(page.id, { content: toggleTaskLine(page.content, line) });
 
   return (
     <div
@@ -94,16 +81,6 @@ export default function DocPage() {
             flex: "none",
           }}
         >
-          {/* 보기/편집 토글 — 편집 모드일 때 aria-pressed=true (ThemeToggle 관례) */}
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-pressed={mode === "edit"}
-            aria-label={mode === "view" ? "편집 모드로 전환" : "보기 모드로 전환"}
-            onClick={() => setMode(mode === "view" ? "edit" : "view")}
-          >
-            {mode === "view" ? "✏️ 편집" : "👁 보기"}
-          </Button>
           {/* 자동 저장 상태 — 진행 중이면 muted, 완료면 green (기존 토큰 재사용) */}
           <span
             style={{
@@ -168,18 +145,10 @@ export default function DocPage() {
             }}
           >
             <div className="mn-eyebrow">내용</div>
-            {mode === "edit" ? (
-              <textarea
-                className="mn-body-in"
-                value={page.content}
-                onChange={(e) =>
-                  updatePage(page.id, { content: e.target.value })
-                }
-                placeholder="내용을 입력하세요…"
-              />
-            ) : (
-              <BodyView content={page.content} onToggle={toggleTask} />
-            )}
+            <BodyEditor
+              content={page.content}
+              onChange={(c) => updatePage(page.id, { content: c })}
+            />
           </div>
         </div>
       </div>

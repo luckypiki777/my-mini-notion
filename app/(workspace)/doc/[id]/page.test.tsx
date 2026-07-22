@@ -20,8 +20,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock, push: () => {} }),
 }));
 
-// 계정 저장 전환(003) 이후 글은 주입된 repo에서 온다 — localStorage 시딩 대신
-// fake repo/auth/profile을 주입한다. 검증 대상 행동(카운터·커버)은 그대로다.
 function docPages(): Page[] {
   return [
     { id: "p1", icon: "📄", title: "A", content: "hello", updatedAt: 0 },
@@ -47,15 +45,16 @@ function renderDocPage(harness = makeDocHarness()) {
 }
 
 /**
- * Find the 내용 (content) textarea, waiting for the store to hydrate.
- * 004 이후 비어 있지 않은 글은 보기 모드로 열리므로(FR-014), 상단 "편집" 토글로
- * 편집 모드에 진입한 뒤 textarea를 찾는다. (커버·메타 등 공통 요소 검증에도 그대로 사용)
+ * 통합 본문 에디터(004)의 첫 줄 입력을 찾는다(스토어 하이드레이션 대기 포함).
+ * 제목 입력(placeholder "제목 없음")을 제외한 첫 textbox = 본문 첫 줄.
  */
-async function findContentArea() {
-  const user = userEvent.setup();
-  const toEdit = await screen.findByRole("button", { name: "편집 모드로 전환" });
-  await user.click(toEdit);
-  return screen.findByPlaceholderText("내용을 입력하세요…");
+async function findBodyInput(): Promise<HTMLInputElement> {
+  const boxes = await screen.findAllByRole("textbox");
+  const body = boxes.find(
+    (el) => el.getAttribute("placeholder") !== "제목 없음",
+  );
+  if (!body) throw new Error("본문 입력을 찾지 못했습니다");
+  return body as HTMLInputElement;
 }
 
 describe("DocPage character counter (US1)", () => {
@@ -66,7 +65,7 @@ describe("DocPage character counter (US1)", () => {
   it("shows 0자 when the 내용 field is empty", async () => {
     const user = userEvent.setup();
     renderDocPage();
-    const area = await findContentArea();
+    const area = await findBodyInput();
     await user.clear(area);
     expect(screen.getByText("0자")).toBeInTheDocument();
   });
@@ -74,7 +73,7 @@ describe("DocPage character counter (US1)", () => {
   it("counts characters as the user types", async () => {
     const user = userEvent.setup();
     renderDocPage();
-    const area = await findContentArea();
+    const area = await findBodyInput();
     await user.clear(area);
     await user.type(area, "안녕하세요");
     expect(screen.getByText("5자")).toBeInTheDocument();
@@ -83,7 +82,7 @@ describe("DocPage character counter (US1)", () => {
   it("decreases the count as characters are deleted", async () => {
     const user = userEvent.setup();
     renderDocPage();
-    const area = await findContentArea();
+    const area = await findBodyInput();
     await user.clear(area);
     await user.type(area, "hello");
     expect(screen.getByText("5자")).toBeInTheDocument();
@@ -100,7 +99,7 @@ describe("DocPage character counter accuracy (US2)", () => {
   it("shows 100자 after pasting a 100-character string", async () => {
     const user = userEvent.setup();
     renderDocPage();
-    const area = await findContentArea();
+    const area = await findBodyInput();
     await user.clear(area);
     await user.paste("a".repeat(100));
     expect(screen.getByText("100자")).toBeInTheDocument();
@@ -109,21 +108,21 @@ describe("DocPage character counter accuracy (US2)", () => {
   it("shows 0자 after clearing all content", async () => {
     const user = userEvent.setup();
     renderDocPage();
-    const area = await findContentArea();
-    await user.clear(area); // select-all + delete
+    const area = await findBodyInput();
+    await user.clear(area);
     expect(screen.getByText("0자")).toBeInTheDocument();
   });
 
   it("shows the current count immediately when a saved doc is opened", async () => {
     renderDocPage(); // 기본 하네스: p1의 저장된 내용은 "hello"
-    await findContentArea();
+    await findBodyInput();
     expect(screen.getByText("5자")).toBeInTheDocument();
   });
 
   it("updates to the new document's count when switching docs (no stale value)", async () => {
     const harness = makeDocHarness();
     const { rerender } = renderDocPage(harness);
-    await findContentArea();
+    await findBodyInput();
     expect(screen.getByText("5자")).toBeInTheDocument();
 
     params.id = "p2";
@@ -136,7 +135,7 @@ describe("DocPage character counter accuracy (US2)", () => {
         <DocPage />
       </StoreProvider>,
     );
-    await findContentArea();
+    await findBodyInput();
     expect(screen.getByText("2자")).toBeInTheDocument();
     expect(screen.queryByText("5자")).not.toBeInTheDocument();
   });
@@ -160,7 +159,7 @@ describe("DocPage character counter placement (US3)", () => {
 
   it("renders the counter outside the scrollable editor region so it stays visible on scroll", async () => {
     renderDocPage();
-    await findContentArea();
+    await findBodyInput();
     const counter = screen.getByText(/^\d+자$/);
     expect(hasScrollableAncestor(counter)).toBe(false);
   });
@@ -175,15 +174,13 @@ describe("DocPage 접근 제어 (003-supabase-page-storage US2)", () => {
     params.id = "someone-elses-page";
     renderDocPage(); // repo에는 p1/p2만 존재
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/"));
-    expect(
-      screen.queryByPlaceholderText("내용을 입력하세요…"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("본인 글 id로 접근하면 내용이 렌더된다", async () => {
     params.id = "p1";
     renderDocPage();
-    expect(await findContentArea()).toBeInTheDocument();
+    expect(await findBodyInput()).toBeInTheDocument();
   });
 });
 
@@ -198,7 +195,7 @@ describe("DocPage 자동 저장 표시 (003-supabase-page-storage US1)", () => {
     const harness = makeDocHarness();
     const release = harness.repo.holdUpdates();
     renderDocPage(harness);
-    const area = await findContentArea();
+    const area = await findBodyInput();
 
     vi.useFakeTimers();
     try {
@@ -225,7 +222,7 @@ describe("DocPage 자동 저장 표시 (003-supabase-page-storage US1)", () => {
 
   it("생성 시각 라벨을 '만든 날짜'로 표시한다 (수정 시각 컬럼 없음)", async () => {
     renderDocPage();
-    await findContentArea();
+    await findBodyInput();
     expect(screen.getByText(/만든 날짜/)).toBeInTheDocument();
     expect(screen.queryByText(/마지막 수정/)).not.toBeInTheDocument();
   });
@@ -238,12 +235,12 @@ describe("DocPage cover image (US1)", () => {
 
   it("renders the cover banner above the title input", async () => {
     const { container } = renderDocPage();
-    await findContentArea();
+    await findBodyInput();
     const cover = container.querySelector(".mn-cover");
     const title = container.querySelector(".mn-title-in");
     expect(cover).toBeInTheDocument();
     expect(title).toBeInTheDocument();
-    // The cover must appear before the title in document order (FR-001).
+    // The cover must appear before the title in document order.
     const rel = cover!.compareDocumentPosition(title!);
     expect(rel & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -251,7 +248,7 @@ describe("DocPage cover image (US1)", () => {
   it("keeps the same cover image while editing the title (fixed per document)", async () => {
     const user = userEvent.setup();
     const { container } = renderDocPage();
-    await findContentArea();
+    await findBodyInput();
     const srcBefore = container
       .querySelector(".mn-cover img")
       ?.getAttribute("src");
@@ -263,7 +260,7 @@ describe("DocPage cover image (US1)", () => {
   });
 });
 
-// 004-checklist-todo US1 — 보기 모드에서 할 일 체크
+// 004-checklist-todo — 통합 에디터에서 할 일 체크
 function cbPages(): Page[] {
   return [
     {
@@ -276,28 +273,37 @@ function cbPages(): Page[] {
   ];
 }
 
-describe("DocPage 체크리스트 보기·토글 (US1)", () => {
+function emptyPages(): Page[] {
+  return [{ id: "empty1", icon: "📄", title: "빈 글", content: "", updatedAt: 0 }];
+}
+
+describe("DocPage 체크리스트 (US1)", () => {
   beforeEach(() => {
     params.id = "cb1";
   });
 
-  it("비어 있지 않은 글은 보기 모드로 시작한다 (체크박스 렌더, textarea 없음)", async () => {
+  it("체크박스 본문을 클릭 가능한 체크박스로 렌더한다", async () => {
     renderDocPage(makeDocHarness(cbPages()));
-    expect(await screen.findByRole("checkbox", { name: "할 일" })).toBeInTheDocument();
-    expect(
-      screen.queryByPlaceholderText("내용을 입력하세요…"),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByRole("checkbox", { name: "할 일" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    expect(screen.getByRole("checkbox", { name: "끝난 일" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
-  it("보기 모드에서 체크박스를 클릭하면 즉시 완료로 표시된다 (낙관적)", async () => {
+  it("체크박스를 클릭하면 즉시 완료로 표시된다 (낙관적, 모드 전환 없이)", async () => {
     const user = userEvent.setup();
     renderDocPage(makeDocHarness(cbPages()));
     const box = await screen.findByRole("checkbox", { name: "할 일" });
     expect(box).toHaveAttribute("aria-checked", "false");
     await user.click(box);
-    expect(
-      screen.getByRole("checkbox", { name: "할 일" }),
-    ).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("checkbox", { name: "할 일" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
   });
 
   it("체크박스 토글이 자동 저장 경로로 토글된 본문을 저장한다 (SC-002)", async () => {
@@ -327,52 +333,12 @@ describe("DocPage 체크리스트 보기·토글 (US1)", () => {
   });
 });
 
-// 004-checklist-todo US3 — 보기↔편집 전환
-function emptyPages(): Page[] {
-  return [{ id: "empty1", icon: "📄", title: "빈 글", content: "", updatedAt: 0 }];
-}
-
-describe("DocPage 보기↔편집 전환 (US3)", () => {
-  it("본문이 빈 글은 편집 모드로 시작한다 (FR-014)", async () => {
+describe("DocPage 빈 본문 안내 (004)", () => {
+  it("빈 글이면 체크박스 만드는 법 안내를 보여준다", async () => {
     params.id = "empty1";
     renderDocPage(makeDocHarness(emptyPages()));
     expect(
-      await screen.findByPlaceholderText("내용을 입력하세요…"),
+      await screen.findByPlaceholderText("체크박스를 만들려면 -- 를 눌러주세요"),
     ).toBeInTheDocument();
-  });
-
-  it("토글 버튼이 보기↔편집을 전환하고 aria-pressed를 갱신한다 (FR-001)", async () => {
-    params.id = "cb1";
-    const user = userEvent.setup();
-    renderDocPage(makeDocHarness(cbPages()));
-    const toEdit = await screen.findByRole("button", { name: "편집 모드로 전환" });
-    expect(toEdit).toHaveAttribute("aria-pressed", "false");
-
-    await user.click(toEdit);
-    expect(
-      screen.getByPlaceholderText("내용을 입력하세요…"),
-    ).toBeInTheDocument();
-    const toView = screen.getByRole("button", { name: "보기 모드로 전환" });
-    expect(toView).toHaveAttribute("aria-pressed", "true");
-
-    await user.click(toView);
-    expect(
-      screen.queryByPlaceholderText("내용을 입력하세요…"),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "할 일" })).toBeInTheDocument();
-  });
-
-  it("편집 모드 입력이 보기 모드에 반영된다", async () => {
-    params.id = "empty1";
-    const user = userEvent.setup();
-    renderDocPage(makeDocHarness(emptyPages()));
-    const area = await screen.findByPlaceholderText("내용을 입력하세요…");
-    await user.click(area);
-    await user.paste("- [x] 완료");
-    await user.click(screen.getByRole("button", { name: "보기 모드로 전환" }));
-    expect(screen.getByRole("checkbox", { name: "완료" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
   });
 });
