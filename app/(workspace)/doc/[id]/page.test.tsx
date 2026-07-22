@@ -46,8 +46,15 @@ function renderDocPage(harness = makeDocHarness()) {
   return { ...utils, harness };
 }
 
-/** Find the 내용 (content) textarea, waiting for the store to hydrate. */
-function findContentArea() {
+/**
+ * Find the 내용 (content) textarea, waiting for the store to hydrate.
+ * 004 이후 비어 있지 않은 글은 보기 모드로 열리므로(FR-014), 상단 "편집" 토글로
+ * 편집 모드에 진입한 뒤 textarea를 찾는다. (커버·메타 등 공통 요소 검증에도 그대로 사용)
+ */
+async function findContentArea() {
+  const user = userEvent.setup();
+  const toEdit = await screen.findByRole("button", { name: "편집 모드로 전환" });
+  await user.click(toEdit);
   return screen.findByPlaceholderText("내용을 입력하세요…");
 }
 
@@ -253,5 +260,69 @@ describe("DocPage cover image (US1)", () => {
       .querySelector(".mn-cover img")
       ?.getAttribute("src");
     expect(srcAfter).toBe(srcBefore);
+  });
+});
+
+// 004-checklist-todo US1 — 보기 모드에서 할 일 체크
+function cbPages(): Page[] {
+  return [
+    {
+      id: "cb1",
+      icon: "📄",
+      title: "체크",
+      content: "- [ ] 할 일\n- [x] 끝난 일",
+      updatedAt: 0,
+    },
+  ];
+}
+
+describe("DocPage 체크리스트 보기·토글 (US1)", () => {
+  beforeEach(() => {
+    params.id = "cb1";
+  });
+
+  it("비어 있지 않은 글은 보기 모드로 시작한다 (체크박스 렌더, textarea 없음)", async () => {
+    renderDocPage(makeDocHarness(cbPages()));
+    expect(await screen.findByRole("checkbox", { name: "할 일" })).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("내용을 입력하세요…"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("보기 모드에서 체크박스를 클릭하면 즉시 완료로 표시된다 (낙관적)", async () => {
+    const user = userEvent.setup();
+    renderDocPage(makeDocHarness(cbPages()));
+    const box = await screen.findByRole("checkbox", { name: "할 일" });
+    expect(box).toHaveAttribute("aria-checked", "false");
+    await user.click(box);
+    expect(
+      screen.getByRole("checkbox", { name: "할 일" }),
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("체크박스 토글이 자동 저장 경로로 토글된 본문을 저장한다 (SC-002)", async () => {
+    const harness = makeDocHarness(cbPages());
+    renderDocPage(harness);
+    const box = await screen.findByRole("checkbox", { name: "할 일" });
+
+    vi.useFakeTimers();
+    try {
+      const user = userEvent.setup({
+        advanceTimers: (ms) => {
+          vi.advanceTimersByTime(ms);
+        },
+      });
+      await user.click(box);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(800);
+      });
+      const saved = harness.repo.calls.find((c) => c.op === "updatePage");
+      expect(saved?.args).toEqual([
+        "cb1",
+        { content: "- [x] 할 일\n- [x] 끝난 일" },
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

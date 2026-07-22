@@ -60,15 +60,15 @@ repo의 `updatePage`가 토글된 본문으로 호출되며 재렌더 시 완료
 
 ### Tests for User Story 1 (MANDATORY — write FIRST, watch them FAIL) ⚠️
 
-- [ ] T006 [P] [US1] `components/BodyView.test.tsx`에 실패하는 테스트 작성(RED) — body-view-ui.md 시나리오 1·2·3·5: 미완료 체크박스 `aria-checked=false`, 완료는 `aria-checked=true`+라벨 `line-through`, 클릭 시 정확한 `line`으로 `onToggle` 1회, 동일 문구 두 항목이 서로 다른 `line`으로 통지.
-- [ ] T007 [P] [US1] `app/(workspace)/doc/[id]/page.test.tsx`에 실패하는 통합 테스트 추가(RED): 비어 있지 않은 글은 **보기 모드**로 시작(textarea 없음, 체크박스 존재)하고, 보기 모드에서 체크박스 클릭 시 fake repo `updatePage`가 `toggleTaskLine` 결과 본문으로 호출되며 완료가 반영된다(SC-002).
+- [X] T006 [P] [US1] `components/BodyView.test.tsx`에 실패하는 테스트 작성(RED) — body-view-ui.md 시나리오 1·2·3·5: 미완료 체크박스 `aria-checked=false`, 완료는 `aria-checked=true`+라벨 `line-through`, 클릭 시 정확한 `line`으로 `onToggle` 1회, 동일 문구 두 항목이 서로 다른 `line`으로 통지.
+- [X] T007 [P] [US1] `app/(workspace)/doc/[id]/page.test.tsx`에 실패하는 통합 테스트 추가(RED): 비어 있지 않은 글은 **보기 모드**로 시작(textarea 없음, 체크박스 존재)하고, 보기 모드에서 체크박스 클릭 시 fake repo `updatePage`가 `toggleTaskLine` 결과 본문으로 호출되며 완료가 반영된다(SC-002).
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] `components/BodyView.tsx` 구현 — `parseBlocks(content)`를 렌더, 체크박스는 `role="checkbox"`/`aria-checked`+클릭 시 `onToggle(block.line)`, 완료 라벨 `line-through`+`--text-faint`, 비체크박스 줄은 우선 문단으로. 기존 토큰만 인라인 스타일로 사용. → T006 GREEN.
-- [ ] T009 [US1] `app/(workspace)/doc/[id]/page.tsx`에 보기/편집 모드 통합: `mode` 상태 + 글 id별 1회 기본 모드 초기화(FR-014: 본문 비었으면 편집, 아니면 보기, `useRef` 가드), 본문 영역을 조건부 렌더(보기=BodyView / 편집=기존 `.mn-body-in` textarea), 토글 콜백을 `updatePage(page.id, { content: toggleTaskLine(page.content, line) })`로 연결. 커버·아이콘·제목·메타·글자 수 카운터·저장 표시·삭제는 두 모드 공통 유지. → T007 GREEN.
-- [ ] T010 [US1] 상단 액션 바에 "보기/편집" 토글 버튼 추가(`app/(workspace)/doc/[id]/page.tsx`) — DS `Button`(sm) 재사용, 접근 이름은 전환 대상, `aria-pressed`로 현재 편집 여부 노출(ThemeToggle 관례). 클릭 시 `mode` 전환.
-- [ ] T011 [US1] 기존 `app/(workspace)/doc/[id]/page.test.tsx`의 본문 textarea 사용 테스트(글자 수 US1/US2·자동 저장·"본인 글 렌더")를 **편집 모드 진입 후** textarea에 접근하도록 조정한다(커버·"만든 날짜" 라벨 테스트는 공통 요소라 무변경). 전체 GREEN 확인.
+- [X] T008 [US1] `components/BodyView.tsx` 구현 — `parseBlocks(content)`를 렌더, 체크박스는 `role="checkbox"`/`aria-checked`+클릭 시 `onToggle(block.line)`, 완료 라벨 `line-through`+`--text-faint`, 비체크박스 줄은 우선 문단으로. 기존 토큰만 인라인 스타일로 사용. → T006 GREEN.
+- [X] T009 [US1] `app/(workspace)/doc/[id]/page.tsx`에 보기/편집 모드 통합: `mode` 상태 + 글 id별 1회 기본 모드 초기화(FR-014: 본문 비었으면 편집, 아니면 보기, `useRef` 가드), 본문 영역을 조건부 렌더(보기=BodyView / 편집=기존 `.mn-body-in` textarea), 토글 콜백을 `updatePage(page.id, { content: toggleTaskLine(page.content, line) })`로 연결. 커버·아이콘·제목·메타·글자 수 카운터·저장 표시·삭제는 두 모드 공통 유지. → T007 GREEN.
+- [X] T010 [US1] 상단 액션 바에 "보기/편집" 토글 버튼 추가(`app/(workspace)/doc/[id]/page.tsx`) — DS `Button`(sm) 재사용, 접근 이름은 전환 대상, `aria-pressed`로 현재 편집 여부 노출(ThemeToggle 관례). 클릭 시 `mode` 전환.
+- [X] T011 [US1] 기존 `app/(workspace)/doc/[id]/page.test.tsx`의 본문 textarea 사용 테스트(글자 수 US1/US2·자동 저장·"본인 글 렌더")를 **편집 모드 진입 후** textarea에 접근하도록 조정한다(커버·"만든 날짜" 라벨 테스트는 공통 요소라 무변경). 전체 GREEN 확인.
 
 **Checkpoint**: MVP — 저장된 글에서 할 일 체크·저장·유지가 독립적으로 동작한다.
 
