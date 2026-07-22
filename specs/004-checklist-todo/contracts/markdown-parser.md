@@ -26,7 +26,8 @@
 | `## 세부` | `{kind:"heading", level:2, text:"세부"}` |
 | `### 더깊게` | `{kind:"paragraph", text:"### 더깊게"}` (헤딩 아님) |
 | `- 준비물` | `{kind:"bullet", text:"준비물"}` |
-| `- []` | `{kind:"paragraph", text:"- []"}` (불완전 체크박스) |
+| `- []` | `{kind:"bullet", text:"[]"}` (체크박스 아님 — 불릿) |
+| `-[ ]` | `{kind:"paragraph", text:"-[ ]"}` (대시 뒤 공백 없음) |
 | `- [ x ] 오타` | `{kind:"bullet", text:"[ x ] 오타"}` (정확형 아님) |
 | `그냥 문장` | `{kind:"paragraph", text:"그냥 문장"}` |
 | `` (빈 줄) | `{kind:"blank"}` |

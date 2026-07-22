@@ -31,7 +31,7 @@ description: "Task list for 004-checklist-todo"
 
 **Purpose**: 이후 RED가 의미 있으려면 시작 시점이 green이어야 한다.
 
-- [ ] T001 기준선 확인: `npm test`와 `npm run lint`가 green(pristine)임을 관찰해 착수 전 상태를 고정한다(신규 의존성·설정 추가 없음).
+- [X] T001 기준선 확인: `npm test`와 `npm run lint`가 green(pristine)임을 관찰해 착수 전 상태를 고정한다(신규 의존성·설정 추가 없음).
 
 ---
 
@@ -41,10 +41,10 @@ description: "Task list for 004-checklist-todo"
 
 **⚠️ CRITICAL**: 이 단계가 끝나기 전에는 어떤 유저 스토리도 시작할 수 없다.
 
-- [ ] T002 [P] `parseBlocks`의 실패하는 단위 테스트를 `lib/markdown.test.ts`에 작성하고 RED 확인 — contracts/markdown-parser.md의 parseBlocks 시나리오 1–7(체크박스 미완료/완료/대문자/빈텍스트, `#`/`##`/`###`, 불릿 vs 체크박스 우선순위, 불완전 체크박스, 평문·빈 줄·`line` 0..N-1).
-- [ ] T003 `lib/markdown.ts`에 `Block` 타입(data-model.md의 판별 유니온)과 `parseBlocks`를 구현해 T002를 GREEN으로 만든다(줄당 정규식 우선순위 매칭).
-- [ ] T004 `toggleTaskLine`의 실패하는 단위 테스트를 `lib/markdown.test.ts`에 추가하고 RED 확인 — 시나리오 1–5(미완료→완료, 완료/대문자→미완료, 동일 문구 중 지정 줄만, 비체크박스/범위밖 no-op, 줄 수 보존).
-- [ ] T005 `lib/markdown.ts`에 `toggleTaskLine(content, line)`을 구현해 T004를 GREEN으로 만든다(split→해당 줄만 치환→join, 완료는 소문자 `[x]`).
+- [X] T002 [P] `parseBlocks`의 실패하는 단위 테스트를 `lib/markdown.test.ts`에 작성하고 RED 확인 — contracts/markdown-parser.md의 parseBlocks 시나리오 1–7(체크박스 미완료/완료/대문자/빈텍스트, `#`/`##`/`###`, 불릿 vs 체크박스 우선순위, 불완전 체크박스, 평문·빈 줄·`line` 0..N-1).
+- [X] T003 `lib/markdown.ts`에 `Block` 타입(data-model.md의 판별 유니온)과 `parseBlocks`를 구현해 T002를 GREEN으로 만든다(줄당 정규식 우선순위 매칭).
+- [X] T004 `toggleTaskLine`의 실패하는 단위 테스트를 `lib/markdown.test.ts`에 추가하고 RED 확인 — 시나리오 1–5(미완료→완료, 완료/대문자→미완료, 동일 문구 중 지정 줄만, 비체크박스/범위밖 no-op, 줄 수 보존).
+- [X] T005 `lib/markdown.ts`에 `toggleTaskLine(content, line)`을 구현해 T004를 GREEN으로 만든다(split→해당 줄만 치환→join, 완료는 소문자 `[x]`).
 
 **Checkpoint**: 파서 green. 유저 스토리 착수 가능.
 
